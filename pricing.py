@@ -57,16 +57,16 @@ from decimal import Decimal
 KALXA_PRESENCE_PRICING = {
 
     7:
-        Decimal("30.00"),
+        Decimal("15.00"),
 
     14:
-        Decimal("50.00"),
+        Decimal("25.00"),
 
     30:
-        Decimal("100.00"),
+        Decimal("30.00"),
 
     60:
-        Decimal("200.00"),
+        Decimal("50.00"),
 
 }
 
@@ -116,39 +116,39 @@ KALXA_CAMPAIGN_PRICING = {
     7: {
 
         1:
-            Decimal("20.00"),
+            Decimal("10.00"),
 
         2:
-            Decimal("30.00"),
+            Decimal("15.00"),
 
         3:
-            Decimal("50.00"),
+            Decimal("25.00"),
 
     },
 
     14: {
 
         1:
-            Decimal("40.00"),
+            Decimal("15.00"),
 
         2:
-            Decimal("50.00"),
+            Decimal("20.00"),
 
         3:
-            Decimal("70.00"),
+            Decimal("35.00"),
 
     },
 
     30: {
 
         1:
-            Decimal("60.00"),
+            Decimal("20.00"),
 
         2:
-            Decimal("75.00"),
+            Decimal("35.00"),
 
         3:
-            Decimal("85.00"),
+            Decimal("40.00"),
 
     },
 
