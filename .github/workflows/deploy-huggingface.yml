@@ -19,5 +19,6 @@ jobs:
         uses: huggingface/hub-sync@v0.3.0
         with:
           github_repo_id: LasieHlongwane/theqr-alert
-          huggingface_repo_id: YOUR_HF_USERNAME/kalxa-discoveries
+          huggingface_repo_id: lasielazba/Kalxa-discovery
           hf_token: ${{ secrets.HF_TOKEN }}
+          space_sdk: gradio
