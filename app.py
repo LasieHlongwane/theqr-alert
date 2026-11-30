@@ -41,6 +41,7 @@ from categories import (
     get_consumer_category,
     normalize_category,
 )
+from typing import optional
 from image_utils import allowed_image_file, upload_lac_image
 from models import (
     AccessPoint,
