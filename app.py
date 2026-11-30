@@ -10377,12 +10377,12 @@ def qr_access(access_code):
     # ============================================================
 
     kalxa_stories = []
+    
 
-
-    kalxa_stories_api_url = (
-        "https://kalxa-stories.onrender.com"
-        "/api/public/stories"
-    )
+    kalxa_stories_api_url = os.environ.get(
+     "KALXA_STORIES_API_URL",
+     "https://kalxa-stories.onrender.com/api/public/stories",
+    ).strip()
 
 
     try:
@@ -12075,6 +12075,6 @@ def health():
 # ============================================================
 # RUN APP
 # ============================================================
-
 if __name__ == "__main__":
-    app.run(debug=True)
+    port = int(os.environ.get("PORT", 7860))
+    app.run(host="0.0.0.0", port=port, debug=False)
