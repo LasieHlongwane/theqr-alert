@@ -1,0 +1,23 @@
+name: Deploy Kalxa Discovery to Hugging Face
+
+on:
+  push:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Deploy to Hugging Face
+        uses: huggingface/hub-sync@v0.3.0
+        with:
+          github_repo_id: LasieHlongwane/theqr-alert
+          huggingface_repo_id: YOUR_HF_USERNAME/kalxa-discoveries
+          hf_token: ${{ secrets.HF_TOKEN }}
