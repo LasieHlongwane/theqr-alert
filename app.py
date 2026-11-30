@@ -61,6 +61,8 @@ from models import (
     ZoneCategoryAppearance,
     db,
 )
+from werkzeug.middleware.proxy_fix import ProxyFix
+
 from pricing import (
     KalxaPricingError,
     PRICING_MODEL_CAMPAIGN,
@@ -83,6 +85,7 @@ load_dotenv()
 # ============================================================
 
 app = Flask(__name__)
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
 
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
