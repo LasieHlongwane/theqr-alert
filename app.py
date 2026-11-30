@@ -4417,21 +4417,6 @@ def classify_kalxa_job_location(
 classify_job_location = classify_kalxa_job_location
 
 
-if __name__ == "__main__":
-    test_locations = (
-        "Kwa Mhlanga, Mpumalanga",
-        "Thembisile Hani Local Municipality",
-        "Nelspruit, Mpumalanga",
-        "Johannesburg, Gauteng",
-        "Work-from-home - Anywhere in South Africa",
-        "Nationwide",
-        "Cape Town",
-        None,
-    )
-
-    for job_location in test_locations:
-        classification = classify_kalxa_job_location(job_location)
-        print(f"{job_location!r} -> {classification!r}")
 
 
 def normalize_job_location_text(
