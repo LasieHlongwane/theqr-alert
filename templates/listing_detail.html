@@ -44,7 +44,7 @@
       --kalxa-grey-gradient-hover: linear-gradient(135deg, #676b71 0%, #44474c 100%);
       --kalxa-modal-grey-gradient: linear-gradient(135deg, #4b4d52 0%, #2c2e33 55%, #1f2024 100%);
 
-      --kalxa-shadow-card: 0 16px 40px -14px rgba(20, 20, 19, 0.12), 0 2px 8px rgba(20, 20, 19, 0.05);
+      --kalxa-shadow-card: 0 16px 40px -14px rgba(20, 20, 19, 0.14), 0 2px 8px rgba(20, 20, 19, 0.06);
       --kalxa-shadow-float: 0 10px 26px rgba(20, 20, 19, 0.2);
     }
 
@@ -61,39 +61,49 @@
       margin: 0;
       min-height: 100vh;
       overflow-x: clip;
-      background-color: var(--kalxa-bg) !important;
-      background-image: radial-gradient(circle at top center, rgba(166, 108, 27, 0.06), transparent 60%);
+      background: transparent !important;
       color: var(--kalxa-ink);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
     }
 
-    /* Full-page blurred second image (with fallback to first) + soft readability veil */
-    body.lac-public-body.has-hero-bg::before {
-      content: "";
+    /* Full-page second image background layer */
+    .kalxa-page-bg {
       position: fixed;
-      inset: -18px;
+      inset: 0;
       z-index: 0;
       pointer-events: none;
-      background-image:
-        linear-gradient(
-          180deg,
-          rgba(247, 246, 242, 0.82) 0%,
-          rgba(247, 246, 242, 0.88) 55%,
-          rgba(247, 246, 242, 0.94) 100%
-        ),
-        var(--kalxa-bg-image);
-      background-size: cover, cover;
-      background-position: center center, center center;
-      background-repeat: no-repeat, no-repeat;
-      filter: blur(18px) saturate(1.08);
-      transform: scale(1.04);
+      overflow: hidden;
+      background-color: var(--kalxa-bg);
+    }
+
+    .kalxa-page-bg img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+      filter: blur(12px) saturate(1.12);
+      transform: scale(1.06);
+    }
+
+    .kalxa-page-bg::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(247, 246, 242, 0.68) 0%,
+        rgba(247, 246, 242, 0.76) 55%,
+        rgba(247, 246, 242, 0.86) 100%
+      );
     }
 
     body.lac-public-body > .lac-page {
       position: relative;
       z-index: 1;
+      background: transparent !important;
     }
 
     .kalxa-icon {
@@ -138,7 +148,7 @@
       margin-bottom: 14px;
       padding: 6px;
       border-radius: 999px;
-      background: rgba(247, 246, 242, 0.88);
+      background: rgba(247, 246, 242, 0.82);
       border: 1px solid var(--kalxa-border);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
@@ -151,7 +161,7 @@
       gap: 7px;
       padding: 9px 15px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.9);
       border: 1px solid var(--kalxa-border);
       color: var(--kalxa-ink-secondary);
       text-decoration: none;
@@ -195,7 +205,7 @@
       gap: 6px;
       padding: 6px 12px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.88);
       border: 1px solid var(--kalxa-border);
       color: var(--kalxa-muted);
       font-size: 10px;
@@ -231,7 +241,7 @@
       scrollbar-width: none;
       border-radius: 24px;
       border: 1px solid var(--kalxa-border);
-      background: rgba(241, 239, 233, 0.92);
+      background: rgba(241, 239, 233, 0.85);
       box-shadow: var(--kalxa-shadow-card);
     }
 
@@ -251,7 +261,7 @@
       padding: 0;
       margin: 0;
       border: 0;
-      background: rgba(241, 239, 233, 0.88);
+      background: rgba(241, 239, 233, 0.82);
       overflow: hidden;
       scroll-snap-align: center;
       scroll-snap-stop: always;
@@ -350,7 +360,7 @@
       padding: 0;
       border: none;
       border-radius: 50%;
-      background: rgba(20, 20, 19, 0.22);
+      background: rgba(20, 20, 19, 0.25);
       cursor: pointer;
       transition: width 0.25s ease, background-color 0.25s ease, border-radius 0.25s ease;
     }
@@ -382,9 +392,9 @@
        MAIN EDITORIAL CARD
        ========================================= */
     .listing-detail-main {
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      background: rgba(255, 255, 255, 0.84) !important;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--kalxa-border);
       border-radius: 28px;
       padding: 30px 28px;
@@ -438,7 +448,7 @@
 
     .local-business-badge,
     .listing-detail-category-badge {
-      background: var(--kalxa-surface);
+      background: rgba(241, 239, 233, 0.85);
       border: 1px solid var(--kalxa-border);
       color: var(--kalxa-ink-secondary);
     }
@@ -451,7 +461,7 @@
       padding: 5px 12px;
       border: 1px solid var(--kalxa-border);
       border-radius: 999px;
-      background: var(--kalxa-surface);
+      background: rgba(241, 239, 233, 0.85);
       color: var(--kalxa-muted);
       font-size: 11px;
       font-weight: 600;
@@ -482,7 +492,7 @@
       padding: 15px 18px;
       border: 1px solid var(--kalxa-border);
       border-radius: 18px;
-      background: linear-gradient(145deg, rgba(250, 249, 246, 0.94) 0%, rgba(241, 239, 233, 0.92) 100%);
+      background: linear-gradient(145deg, rgba(250, 249, 246, 0.88) 0%, rgba(241, 239, 233, 0.85) 100%);
     }
 
     .business-identity-label {
@@ -534,7 +544,7 @@
       font-weight: 400;
       line-height: 1.75;
       white-space: pre-line;
-      background: rgba(250, 249, 246, 0.92);
+      background: rgba(250, 249, 246, 0.85);
       padding: 20px 22px;
       border-radius: 20px;
       border: 1px solid var(--kalxa-border);
@@ -553,7 +563,7 @@
     .listing-detail-info-grid > div {
       padding: 16px 18px;
       border-radius: 18px;
-      background: rgba(241, 239, 233, 0.9);
+      background: rgba(241, 239, 233, 0.82);
       border: 1px solid var(--kalxa-border);
       transition: border-color 0.2s ease, transform 0.2s ease;
     }
@@ -594,7 +604,7 @@
       padding: 18px 20px 18px 24px;
       border: 1px solid var(--kalxa-gold-border);
       border-radius: 20px;
-      background: linear-gradient(135deg, rgba(166, 108, 27, 0.13) 0%, rgba(166, 108, 27, 0.06) 100%);
+      background: linear-gradient(135deg, rgba(166, 108, 27, 0.14) 0%, rgba(166, 108, 27, 0.07) 100%);
     }
 
     .listing-special-offer::before {
@@ -668,7 +678,7 @@
       padding: 18px 20px;
       border: 1px solid var(--kalxa-border);
       border-radius: 20px;
-      background: rgba(250, 249, 246, 0.92);
+      background: rgba(250, 249, 246, 0.85);
     }
 
     .business-info-label {
@@ -733,7 +743,7 @@
       padding: 14px 18px;
       border: 1px solid var(--kalxa-border);
       border-radius: 16px;
-      background: rgba(241, 239, 233, 0.9);
+      background: rgba(241, 239, 233, 0.82);
       color: var(--kalxa-muted);
       font-size: 13.5px;
       font-weight: 600;
@@ -765,7 +775,7 @@
       min-height: 48px;
       padding: 12px 16px;
       border-radius: 15px;
-      background: var(--kalxa-surface);
+      background: rgba(241, 239, 233, 0.88);
       border: 1px solid var(--kalxa-border-strong);
       color: var(--kalxa-ink);
       font-size: 13px;
@@ -787,7 +797,7 @@
 
     .whatsapp-button {
       grid-column: 1 / -1;
-      background: #ffffff;
+      background: rgba(255, 255, 255, 0.95);
       color: var(--kalxa-ink);
       border-color: var(--kalxa-border-strong);
       min-height: 52px;
@@ -803,7 +813,7 @@
 
     .call-button,
     .directions-button {
-      background: var(--kalxa-card);
+      background: rgba(255, 255, 255, 0.9);
       color: var(--kalxa-ink);
     }
 
@@ -829,7 +839,7 @@
     .claim-listing-box {
       margin-top: 28px;
       padding: 22px;
-      background: rgba(241, 239, 233, 0.92);
+      background: rgba(241, 239, 233, 0.85);
       border: 1px dashed var(--kalxa-border-strong);
       border-radius: 22px;
     }
@@ -879,7 +889,7 @@
 
     .claim-listing-box.pending {
       border-style: solid;
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.9);
     }
 
     .claim-pending-status {
@@ -1094,7 +1104,7 @@
         padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
         overflow-x: auto;
         border-top: 1px solid var(--kalxa-border);
-        background: rgba(247, 246, 242, 0.9);
+        background: rgba(247, 246, 242, 0.86);
         backdrop-filter: blur(16px);
         -webkit-backdrop-filter: blur(16px);
         box-shadow: 0 -8px 24px rgba(20, 20, 19, 0.07);
@@ -1111,7 +1121,7 @@
         padding: 10px 12px;
         border: 1px solid var(--kalxa-border-strong);
         border-radius: 13px;
-        background: var(--kalxa-card);
+        background: rgba(255, 255, 255, 0.9);
         color: var(--kalxa-ink);
         text-decoration: none;
         font-size: 12px;
@@ -1120,7 +1130,7 @@
       }
 
       .mobile-business-action.primary {
-        background: #ffffff;
+        background: rgba(255, 255, 255, 0.96);
         color: var(--kalxa-ink);
         border-color: var(--kalxa-border-strong);
       }
@@ -1150,10 +1160,13 @@
 
 {% set bg_image_url = gallery_urls[1] if gallery_urls|length > 1 else (gallery_urls[0] if gallery_urls else '') %}
 
-<body
-  class="lac-public-body{% if bg_image_url %} has-hero-bg{% endif %}"
-  {% if bg_image_url %}style="--kalxa-bg-image: url('{{ bg_image_url }}');"{% endif %}
->
+<body class="lac-public-body">
+  {% if bg_image_url %}
+  <div class="kalxa-page-bg" aria-hidden="true">
+    <img src="{{ bg_image_url }}" alt="" loading="eager">
+  </div>
+  {% endif %}
+
   <div class="lac-page">
     <!-- =========================================
          HEADER
