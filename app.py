@@ -41,7 +41,6 @@ from categories import (
     get_consumer_category,
     normalize_category,
 )
-from typing import Optional
 from image_utils import allowed_image_file, upload_lac_image
 from models import (
     AccessPoint,
@@ -61,8 +60,6 @@ from models import (
     ZoneCategoryAppearance,
     db,
 )
-from werkzeug.middleware.proxy_fix import ProxyFix
-
 from pricing import (
     KalxaPricingError,
     PRICING_MODEL_CAMPAIGN,
@@ -85,7 +82,6 @@ load_dotenv()
 # ============================================================
 
 app = Flask(__name__)
-app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
 
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
@@ -4421,6 +4417,21 @@ def classify_kalxa_job_location(
 classify_job_location = classify_kalxa_job_location
 
 
+if __name__ == "__main__":
+    test_locations = (
+        "Kwa Mhlanga, Mpumalanga",
+        "Thembisile Hani Local Municipality",
+        "Nelspruit, Mpumalanga",
+        "Johannesburg, Gauteng",
+        "Work-from-home - Anywhere in South Africa",
+        "Nationwide",
+        "Cape Town",
+        None,
+    )
+
+    for job_location in test_locations:
+        classification = classify_kalxa_job_location(job_location)
+        print(f"{job_location!r} -> {classification!r}")
 
 
 def normalize_job_location_text(
@@ -10377,12 +10388,12 @@ def qr_access(access_code):
     # ============================================================
 
     kalxa_stories = []
-    
 
-    kalxa_stories_api_url = os.environ.get(
-     "KALXA_STORIES_API_URL",
-     "https://kalxa-stories.onrender.com/api/public/stories",
-    ).strip()
+
+    kalxa_stories_api_url = (
+        "https://kalxa-stories.onrender.com"
+        "/api/public/stories"
+    )
 
 
     try:
@@ -12075,6 +12086,6 @@ def health():
 # ============================================================
 # RUN APP
 # ============================================================
+
 if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 7860))
-    app.run(host="0.0.0.0", port=port, debug=False)
+    app.run(debug=True)
