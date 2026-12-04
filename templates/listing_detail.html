@@ -1029,7 +1029,9 @@
       .listing-gallery-slide img {
         width: 100%;
         height: 100%;
+        margin: 0 auto;
         object-fit: contain;
+        object-position: center center;
         border-radius: 0;
       }
 
@@ -1478,7 +1480,6 @@
              ===================================== -->
         {% if item.contact or item.whatsapp_number or item.directions_url or item.venue or item.ticket_url %}
         <section class="listing-detail-contact">
-          
           <p class="listing-action-intro">
             {% if item.ticket_url %}
               Contact.
