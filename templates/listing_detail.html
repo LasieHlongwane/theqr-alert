@@ -69,7 +69,7 @@
       text-rendering: optimizeLegibility;
     }
 
-    /* Full-page blurred first image + soft readability veil */
+    /* Full-page blurred second image (with fallback to first) + soft readability veil */
     body.lac-public-body.has-hero-bg::before {
       content: "";
       position: fixed;
@@ -1148,9 +1148,11 @@
   {% endif %}
 {% endif %}
 
+{% set bg_image_url = gallery_urls[1] if gallery_urls|length > 1 else (gallery_urls[0] if gallery_urls else '') %}
+
 <body
-  class="lac-public-body{% if gallery_urls %} has-hero-bg{% endif %}"
-  {% if gallery_urls %}style="--kalxa-bg-image: url('{{ gallery_urls[0] }}');"{% endif %}
+  class="lac-public-body{% if bg_image_url %} has-hero-bg{% endif %}"
+  {% if bg_image_url %}style="--kalxa-bg-image: url('{{ bg_image_url }}');"{% endif %}
 >
   <div class="lac-page">
     <!-- =========================================
@@ -1772,7 +1774,6 @@
       const dotsContainer = document.getElementById("gallery-dots");
       const prevButton = document.getElementById("gallery-prev");
       const nextButton = document.getElementById("gallery-next");
-      const hint = document.getElementById("gallery-hint");
 
       const modal = document.getElementById("image-modal");
       const modalStage = modal ? modal.querySelector(".image-modal-stage") : null;
