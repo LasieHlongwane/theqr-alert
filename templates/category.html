@@ -329,7 +329,7 @@
 
 
         /* =========================================
-           LISTING CARDS (MODERNIZED REFINEMENT)
+           LISTING CARDS (GRADIENT TRANSPARENT GLASS)
         ========================================== */
 
         .public-listing-card {
@@ -337,22 +337,25 @@
             margin-bottom: 22px;
             padding: 20px;
             border-radius: 22px;
-            background: var(--kalxa-card-bg);
-            color: #3f4348;
-            border: 1px solid rgba(0, 0, 0, 0.08);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16);
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02)) !important;
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
             overflow: hidden;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
         }
 
         .public-listing-card:hover {
             transform: translateY(-2px);
-            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.22);
+            border-color: rgba(255, 244, 223, 0.28);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
         }
 
         .public-listing-card.is-sponsored {
-            background: linear-gradient(145deg, #fcf8f0, #f0ebd9);
-            border: 1px solid rgba(217, 130, 32, 0.35);
+            background: linear-gradient(145deg, rgba(255, 244, 223, 0.14), rgba(217, 130, 32, 0.05)) !important;
+            border: 1px solid rgba(255, 244, 223, 0.32);
         }
 
         .sponsored-badge {
@@ -361,8 +364,8 @@
             gap: 5px;
             padding: 5px 10px;
             border-radius: 999px;
-            background: #25282c;
-            color: #fff4df;
+            background: var(--kalxa-accent);
+            color: #17191d;
             font-size: 9px;
             font-weight: 900;
             letter-spacing: 0.8px;
@@ -375,9 +378,9 @@
             gap: 4px;
             padding: 5px 10px;
             border-radius: 999px;
-            background: rgba(41, 151, 93, 0.12);
-            color: #1b7a43;
-            border: 1px solid rgba(41, 151, 93, 0.25);
+            background: rgba(41, 151, 93, 0.18);
+            color: #6ee7a8;
+            border: 1px solid rgba(110, 231, 168, 0.3);
             font-size: 9px;
             font-weight: 900;
             letter-spacing: 0.5px;
@@ -394,7 +397,7 @@
 
         .listing-main-info h2 {
             margin: 0 0 6px;
-            color: #22252a;
+            color: #ffffff;
             font-size: 20px;
             font-weight: 900;
             letter-spacing: -0.3px;
@@ -405,7 +408,7 @@
             display: flex;
             align-items: center;
             gap: 6px;
-            color: rgba(63, 67, 72, 0.65);
+            color: rgba(255, 244, 223, 0.78);
             font-size: 11px;
             font-weight: 800;
             text-transform: uppercase;
@@ -415,7 +418,7 @@
 
         .listing-description {
             margin: 10px 0 0;
-            color: rgba(63, 67, 72, 0.78);
+            color: rgba(255, 255, 255, 0.76);
             font-size: 12px;
             font-weight: 600;
             line-height: 1.5;
@@ -449,7 +452,7 @@
             height: 100%;
             padding: 0;
             border: none;
-            background: #e2dccf;
+            background: rgba(255, 255, 255, 0.06);
             cursor: pointer;
             overflow: hidden;
             border-radius: 14px;
@@ -479,8 +482,8 @@
             margin: 14px 0;
             padding: 10px 14px;
             border-radius: 12px;
-            background: rgba(0, 0, 0, 0.04);
-            border: 1px solid rgba(0, 0, 0, 0.05);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
         }
 
         .listing-date-strip-icon {
@@ -490,9 +493,8 @@
             align-items: center;
             justify-content: center;
             border-radius: 8px;
-            background: #ffffff;
+            background: rgba(255, 255, 255, 0.1);
             font-size: 15px;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
         }
 
         .listing-date-strip-content {
@@ -502,7 +504,7 @@
         }
 
         .listing-date-strip-label {
-            color: rgba(63, 67, 72, 0.5);
+            color: rgba(255, 255, 255, 0.55);
             font-size: 8px;
             font-weight: 900;
             letter-spacing: 0.8px;
@@ -510,7 +512,7 @@
         }
 
         .listing-date-strip-value {
-            color: #292c30;
+            color: #ffffff;
             font-size: 12px;
             font-weight: 800;
         }
@@ -528,8 +530,8 @@
             gap: 10px;
             padding: 10px 12px;
             border-radius: 12px;
-            background: rgba(0, 0, 0, 0.04);
-            border: 1px solid rgba(0, 0, 0, 0.05);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
         }
 
         .listing-detail-icon {
@@ -538,7 +540,7 @@
 
         .listing-detail-label {
             display: block;
-            color: rgba(63, 67, 72, 0.5);
+            color: rgba(255, 255, 255, 0.55);
             font-size: 8px;
             font-weight: 900;
             text-transform: uppercase;
@@ -546,7 +548,7 @@
         }
 
         .listing-detail-card strong {
-            color: #292c30;
+            color: #ffffff;
             font-size: 11px;
             font-weight: 850;
         }
@@ -563,14 +565,14 @@
             margin: 14px 0;
             padding: 12px 14px;
             border-radius: 12px;
-            background: rgba(217, 130, 32, 0.08);
-            border: 1px solid rgba(217, 130, 32, 0.2);
+            background: rgba(217, 130, 32, 0.14);
+            border: 1px solid rgba(255, 200, 120, 0.25);
         }
 
         .listing-card-offer-label {
             display: block;
             margin-bottom: 2px;
-            color: #b56c0a;
+            color: #ffd089;
             font-size: 8px;
             font-weight: 900;
             letter-spacing: 0.8px;
@@ -578,7 +580,7 @@
         }
 
         .listing-card-offer-value {
-            color: #292c30;
+            color: #ffffff;
             font-size: 12px;
             font-weight: 800;
             line-height: 1.4;
@@ -586,7 +588,7 @@
 
 
         /* =========================================
-           ACTION BUTTONS (LIGHT GREY VIEW FULL LISTING)
+           ACTION BUTTONS (GLASS / TRANSLUCENT)
         ========================================== */
 
         .listing-card-primary-action {
@@ -601,18 +603,17 @@
             justify-content: center;
             padding: 12px;
             border-radius: 12px;
-            background: #e5e7eb;
-            color: #1f2937;
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
             font-size: 11px;
             font-weight: 900;
             text-decoration: none;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
-            border: 1px solid rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.16);
             transition: background 0.2s ease, transform 0.1s ease;
         }
 
         .listing-details-button:hover {
-            background: #d1d5db;
+            background: rgba(255, 255, 255, 0.18);
         }
 
         .listing-details-button:active {
@@ -622,7 +623,7 @@
         .listing-contact {
             margin-top: 14px;
             padding-top: 14px;
-            border-top: 1px solid rgba(0, 0, 0, 0.07);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         .listing-contact-heading {
@@ -630,7 +631,7 @@
         }
 
         .listing-contact-eyebrow {
-            color: rgba(63, 67, 72, 0.5);
+            color: rgba(255, 255, 255, 0.55);
             font-size: 8px;
             font-weight: 900;
             letter-spacing: 0.9px;
@@ -638,7 +639,7 @@
         }
 
         .listing-contact-heading strong {
-            color: #292c30;
+            color: #ffffff;
             font-size: 11px;
             font-weight: 850;
         }
@@ -656,14 +657,17 @@
             gap: 6px;
             padding: 10px 8px;
             border-radius: 10px;
-            background: #ffffff;
-            border: 1px solid rgba(0, 0, 0, 0.1);
-            color: #292c30;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #ffffff;
             font-size: 10px;
             font-weight: 850;
             text-decoration: none;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
             transition: background 0.2s ease, transform 0.1s ease;
+        }
+
+        .listing-action-button:hover {
+            background: rgba(255, 255, 255, 0.15);
         }
 
         .listing-action-button:active {
@@ -671,21 +675,21 @@
         }
 
         .call-button {
-            background: #eef8f2;
-            color: #1b7a43;
-            border-color: rgba(27, 122, 67, 0.2);
+            background: rgba(41, 151, 93, 0.16);
+            color: #6ee7a8;
+            border-color: rgba(110, 231, 168, 0.25);
         }
 
         .whatsapp-button {
-            background: #f0f7ff;
-            color: #0b69bc;
-            border-color: rgba(11, 105, 188, 0.2);
+            background: rgba(11, 105, 188, 0.18);
+            color: #7cc4ff;
+            border-color: rgba(124, 196, 255, 0.25);
         }
 
         .ticket-button {
-            background: #fff8eb;
-            color: #b56c0a;
-            border-color: rgba(181, 108, 10, 0.2);
+            background: rgba(217, 130, 32, 0.18);
+            color: #ffd089;
+            border-color: rgba(255, 208, 137, 0.25);
         }
 
 
@@ -745,7 +749,7 @@
             border: 1px solid rgba(255, 244, 223, 0.15);
             border-radius: 999px;
             background: rgba(255, 255, 255, 0.04);
-            color: #000000;
+            color: #ffffff;
             font-size: 10px;
             font-weight: 850;
             white-space: nowrap;
@@ -831,10 +835,10 @@
             padding: 36px 24px;
             box-sizing: border-box;
             text-align: center;
-            background: #ffffff;
-            border: 1px solid rgba(0, 0, 0, 0.07);
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+            border: 1px solid var(--kalxa-border);
             border-radius: 24px;
-            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.08);
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.25);
         }
 
         .lac-empty-icon-wrap {
@@ -844,14 +848,14 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background: #f5f1e8;
+            background: rgba(255, 244, 223, 0.12);
             border-radius: 50%;
             font-size: 34px;
         }
 
         .lac-empty-eyebrow {
             margin-bottom: 6px;
-            color: rgba(63, 67, 72, 0.5);
+            color: rgba(255, 244, 223, 0.65);
             font-size: 9px;
             font-weight: 900;
             letter-spacing: 1.4px;
@@ -860,14 +864,14 @@
 
         .lac-empty-title {
             margin: 0 auto 10px;
-            color: #3f4348;
+            color: #ffffff;
             font-size: 20px;
             font-weight: 900;
         }
 
         .lac-empty-message {
             margin: 0 auto 22px;
-            color: rgba(63, 67, 72, 0.7);
+            color: rgba(255, 255, 255, 0.65);
             font-size: 12px;
             line-height: 1.5;
         }
@@ -881,9 +885,9 @@
             justify-content: center;
             gap: 8px;
             padding: 12px 18px;
-            background: #292c30 !important;
+            background: var(--kalxa-accent) !important;
             border-radius: 12px;
-            color: #fff4df !important;
+            color: #17191d !important;
             text-decoration: none;
             font-size: 12px;
             font-weight: 850;
@@ -893,8 +897,8 @@
             display: inline-block;
             margin-top: 16px;
             padding: 8px 12px;
-            color: #292c30;
-            background: #f0ecdf;
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.08);
             border-radius: 10px;
             text-decoration: none;
             font-size: 11px;
@@ -904,7 +908,7 @@
         .lac-empty-explore {
             display: inline-block;
             margin-top: 20px;
-            color: rgba(63, 67, 72, 0.6);
+            color: rgba(255, 255, 255, 0.6);
             text-decoration: none;
             font-size: 11px;
             font-weight: 800;
