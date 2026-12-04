@@ -36,18 +36,23 @@
             --kalxa-ink: #141413;
             --kalxa-ink-secondary: #2c2b28;
             --kalxa-muted: #6e6b63;
-            --kalxa-border: rgba(20, 20, 19, 0.09);
-            --kalxa-border-strong: rgba(20, 20, 19, 0.16);
+            --kalxa-border: rgba(20, 20, 19, 0.08);
+            --kalxa-border-strong: rgba(20, 20, 19, 0.15);
             --kalxa-gold: #a66c1b;
             --kalxa-gold-soft: rgba(166, 108, 27, 0.09);
             --kalxa-gold-border: rgba(166, 108, 27, 0.24);
             --kalxa-verified: #1f7a4c;
             --kalxa-verified-soft: rgba(31, 122, 76, 0.09);
-            --kalxa-grey-gradient: linear-gradient(135deg, #55585e 0%, #37393e 55%, #26282c 100%);
-            --kalxa-grey-gradient-hover: linear-gradient(135deg, #63676e 0%, #43464c 55%, #303237 100%);
-            --kalxa-modal-grey-gradient: linear-gradient(160deg, #4a4d54 0%, #323439 52%, #222428 100%);
-            --kalxa-shadow-card: 0 12px 34px -10px rgba(20, 20, 19, 0.07), 0 2px 8px rgba(20, 20, 19, 0.03);
-            --kalxa-shadow-float: 0 8px 24px rgba(20, 20, 19, 0.16);
+
+            /* GRADIENT GREY BUTTONS & SURFACES */
+            --kalxa-btn-grey: linear-gradient(135deg, #5d6067 0%, #3e4147 52%, #2a2c30 100%);
+            --kalxa-btn-grey-hover: linear-gradient(135deg, #6d7078 0%, #4b4e55 52%, #34373c 100%);
+            --kalxa-btn-grey-subtle: linear-gradient(135deg, #676a72 0%, #484b52 55%, #34373c 100%);
+            --kalxa-modal-grey-gradient: linear-gradient(160deg, #4b4e55 0%, #33353a 52%, #232529 100%);
+
+            --kalxa-shadow-card: 0 14px 36px -12px rgba(20, 20, 19, 0.08), 0 2px 8px rgba(20, 20, 19, 0.03);
+            --kalxa-shadow-btn: 0 6px 18px -4px rgba(34, 36, 40, 0.26);
+            --kalxa-shadow-float: 0 8px 24px rgba(20, 20, 19, 0.18);
         }
 
         *, *::before, *::after {
@@ -56,7 +61,7 @@
 
         body.lac-public-body {
             margin: 0;
-            background-color: var(--kalxa-bg) !important;
+            background: radial-gradient(circle at top, #fbfaf7 0%, var(--kalxa-bg) 58%, #efede6 100%) !important;
             color: var(--kalxa-ink);
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             -webkit-font-smoothing: antialiased;
@@ -86,13 +91,13 @@
 
         .listing-detail-container {
             width: 100%;
-            max-width: 720px;
+            max-width: 740px;
             margin: 0 auto;
             padding: 14px 16px 136px;
         }
 
         /* =========================================
-           TOP BAR: BACK & SHARE
+           TOP BAR: BACK & SHARE (GRADIENT GREY)
         ========================================= */
         .listing-topbar {
             display: flex;
@@ -102,46 +107,35 @@
             margin-bottom: 14px;
         }
 
-        .listing-detail-back {
+        .listing-detail-back,
+        .listing-topbar-share {
             display: inline-flex;
             align-items: center;
             gap: 7px;
             padding: 9px 15px;
             border-radius: 999px;
-            background: var(--kalxa-card);
-            border: 1px solid var(--kalxa-border);
-            color: var(--kalxa-ink-secondary);
+            background: var(--kalxa-btn-grey);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #ffffff;
             text-decoration: none;
             font-size: 12px;
             font-weight: 600;
             letter-spacing: -0.01em;
-            transition: border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
-        }
-
-        .listing-detail-back:hover {
-            color: var(--kalxa-gold);
-            border-color: var(--kalxa-gold-border);
-        }
-
-        .listing-topbar-share {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 9px 14px;
-            border-radius: 999px;
-            background: var(--kalxa-card);
-            border: 1px solid var(--kalxa-border);
-            color: var(--kalxa-ink-secondary);
-            font-size: 12px;
-            font-weight: 600;
             cursor: pointer;
-            transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+            box-shadow: var(--kalxa-shadow-btn);
+            transition: background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
         }
 
+        .listing-detail-back:hover,
         .listing-topbar-share:hover {
-            color: var(--kalxa-gold);
-            border-color: var(--kalxa-gold-border);
-            background: var(--kalxa-surface);
+            background: var(--kalxa-btn-grey-hover);
+            transform: translateY(-1px);
+            box-shadow: var(--kalxa-shadow-float);
+        }
+
+        .listing-detail-back:active,
+        .listing-topbar-share:active {
+            transform: scale(0.98);
         }
 
         /* =========================================
@@ -163,25 +157,26 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 6px 12px;
+            padding: 6px 13px;
             border-radius: 999px;
             background: var(--kalxa-card);
             border: 1px solid var(--kalxa-border);
             color: var(--kalxa-muted);
             font-size: 10px;
             font-weight: 700;
-            letter-spacing: 0.1em;
+            letter-spacing: 0.11em;
             text-transform: uppercase;
+            box-shadow: 0 2px 8px rgba(20, 20, 19, 0.03);
         }
 
         /* =========================================
-           HERO IMAGE GALLERY (FIT + SWIPE)
+           HERO IMAGE GALLERY (FIRST IMAGE FITS SCREEN + SWIPE)
         ========================================= */
         .listing-detail-gallery {
             position: relative;
             width: 100%;
             min-width: 0;
-            margin-bottom: 20px;
+            margin-bottom: 22px;
         }
 
         .listing-gallery-track {
@@ -196,9 +191,9 @@
             -webkit-overflow-scrolling: touch;
             touch-action: pan-x pan-y;
             scrollbar-width: none;
-            border-radius: 24px;
+            border-radius: 26px;
             border: 1px solid var(--kalxa-border);
-            background: var(--kalxa-surface);
+            background: linear-gradient(180deg, #f4f2ec 0%, #eae7df 100%);
             box-shadow: var(--kalxa-shadow-card);
         }
 
@@ -214,11 +209,12 @@
             flex: 0 0 100%;
             width: 100%;
             min-width: 100%;
-            height: 340px;
-            padding: 10px;
+            height: min(440px, 68svh);
+            min-height: 280px;
+            padding: 14px;
             margin: 0;
             border: 0;
-            background: var(--kalxa-surface);
+            background: transparent;
             overflow: hidden;
             scroll-snap-align: start;
             scroll-snap-stop: always;
@@ -231,15 +227,17 @@
             display: block;
             width: 100%;
             height: 100%;
+            max-width: 100%;
+            max-height: 100%;
             object-fit: contain;
             object-position: center center;
-            border-radius: 14px;
+            border-radius: 16px;
             pointer-events: none;
             transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .listing-gallery-slide:hover img {
-            transform: scale(1.015);
+            transform: scale(1.012);
         }
 
         .listing-gallery-arrow {
@@ -250,12 +248,12 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            width: 38px;
-            height: 38px;
+            width: 40px;
+            height: 40px;
             padding: 0;
-            border: 1px solid rgba(255, 255, 255, 0.28);
+            border: 1px solid rgba(255, 255, 255, 0.24);
             border-radius: 50%;
-            background: var(--kalxa-grey-gradient);
+            background: var(--kalxa-btn-grey);
             color: #ffffff;
             cursor: pointer;
             backdrop-filter: blur(10px);
@@ -265,8 +263,8 @@
         }
 
         .listing-gallery-arrow:hover {
-            background: var(--kalxa-grey-gradient-hover);
-            transform: translateY(-50%) scale(1.04);
+            background: var(--kalxa-btn-grey-hover);
+            transform: translateY(-50%) scale(1.05);
         }
 
         .listing-gallery-prev {
@@ -289,13 +287,14 @@
             padding: 6px 12px;
             border-radius: 999px;
             border: 1px solid rgba(255, 255, 255, 0.22);
-            background: var(--kalxa-grey-gradient);
+            background: var(--kalxa-btn-grey);
             color: #ffffff;
             font-size: 11px;
             font-weight: 600;
-            letter-spacing: 0.04em;
+            letter-spacing: 0.05em;
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
+            box-shadow: var(--kalxa-shadow-btn);
         }
 
         .listing-gallery-counter[hidden] {
@@ -311,20 +310,20 @@
         }
 
         .listing-gallery-dot {
-            width: 6px;
-            height: 6px;
+            width: 7px;
+            height: 7px;
             padding: 0;
             border: none;
             border-radius: 50%;
-            background: rgba(20, 20, 19, 0.2);
+            background: rgba(20, 20, 19, 0.18);
             cursor: pointer;
             transition: width 0.25s ease, background-color 0.25s ease, border-radius 0.25s ease;
         }
 
         .listing-gallery-dot.active {
-            width: 20px;
+            width: 22px;
             border-radius: 999px;
-            background: var(--kalxa-gold);
+            background: var(--kalxa-btn-grey);
         }
 
         .listing-gallery-dots[hidden] {
@@ -345,13 +344,13 @@
         }
 
         /* =========================================
-           MAIN EDITORIAL CARD
+           MAIN LUXURY EDITORIAL CARD
         ========================================= */
         .listing-detail-main {
             background: var(--kalxa-card);
             border: 1px solid var(--kalxa-border);
-            border-radius: 26px;
-            padding: 28px 26px;
+            border-radius: 28px;
+            padding: 30px 28px;
             box-shadow: var(--kalxa-shadow-card);
         }
 
@@ -361,14 +360,14 @@
             justify-content: space-between;
             flex-wrap: wrap;
             gap: 10px;
-            margin-bottom: 16px;
+            margin-bottom: 18px;
         }
 
         .listing-badge-row {
             display: flex;
             align-items: center;
             flex-wrap: wrap;
-            gap: 6px;
+            gap: 7px;
         }
 
         .featured,
@@ -378,11 +377,11 @@
             display: inline-flex;
             align-items: center;
             gap: 5px;
-            padding: 5px 11px;
+            padding: 5px 12px;
             border-radius: 999px;
             font-size: 10px;
             font-weight: 700;
-            letter-spacing: 0.08em;
+            letter-spacing: 0.09em;
             text-transform: uppercase;
         }
 
@@ -410,7 +409,7 @@
             align-items: center;
             gap: 6px;
             margin: 0;
-            padding: 5px 11px;
+            padding: 5px 12px;
             border: 1px solid var(--kalxa-border);
             border-radius: 999px;
             background: var(--kalxa-surface);
@@ -425,12 +424,12 @@
         }
 
         .listing-detail-main h1 {
-            margin: 0 0 8px;
+            margin: 0 0 10px;
             color: var(--kalxa-ink);
-            font-size: clamp(26px, 5vw, 34px);
+            font-size: clamp(27px, 5vw, 36px);
             font-weight: 800;
             letter-spacing: -0.03em;
-            line-height: 1.15;
+            line-height: 1.14;
         }
 
         /* =========================================
@@ -438,27 +437,27 @@
         ========================================= */
         .business-identity {
             margin: 14px 0 22px;
-            padding: 14px 16px;
+            padding: 15px 18px;
             border: 1px solid var(--kalxa-border);
-            border-radius: 16px;
-            background: var(--kalxa-surface);
+            border-radius: 18px;
+            background: linear-gradient(180deg, #f5f3ed 0%, var(--kalxa-surface) 100%);
         }
 
         .business-identity-label {
-            margin-bottom: 3px;
+            margin-bottom: 4px;
             color: var(--kalxa-muted);
             font-size: 10px;
             font-weight: 700;
-            letter-spacing: 0.09em;
+            letter-spacing: 0.1em;
             text-transform: uppercase;
         }
 
         .business-identity-name {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 7px;
             color: var(--kalxa-ink);
-            font-size: 15px;
+            font-size: 15.5px;
             font-weight: 700;
             letter-spacing: -0.01em;
         }
@@ -467,8 +466,8 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 17px;
-            height: 17px;
+            width: 18px;
+            height: 18px;
             border-radius: 50%;
             background: var(--kalxa-verified-soft);
             color: var(--kalxa-verified);
@@ -480,7 +479,7 @@
             gap: 6px;
             margin-top: 6px;
             color: var(--kalxa-muted);
-            font-size: 12px;
+            font-size: 12.5px;
             font-weight: 500;
         }
 
@@ -492,7 +491,7 @@
             color: var(--kalxa-ink-secondary);
             font-size: 14.5px;
             font-weight: 400;
-            line-height: 1.72;
+            line-height: 1.75;
             white-space: pre-line;
             background: var(--kalxa-surface);
             padding: 18px 20px;
@@ -505,14 +504,14 @@
         ========================================= */
         .listing-detail-info-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
             gap: 12px;
             margin: 0 0 22px;
         }
 
         .listing-detail-info-grid > div {
-            padding: 15px 16px;
-            border-radius: 16px;
+            padding: 15px 17px;
+            border-radius: 18px;
             background: var(--kalxa-surface);
             border: 1px solid var(--kalxa-border);
         }
@@ -526,7 +525,7 @@
             font-size: 10px;
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.09em;
+            letter-spacing: 0.1em;
         }
 
         .listing-detail-info-grid strong {
@@ -535,7 +534,7 @@
             font-size: 14px;
             font-weight: 700;
             letter-spacing: -0.01em;
-            line-height: 1.4;
+            line-height: 1.42;
         }
 
         /* =========================================
@@ -545,7 +544,7 @@
             position: relative;
             overflow: hidden;
             margin: 0 0 22px;
-            padding: 16px 18px 16px 22px;
+            padding: 17px 19px 17px 22px;
             border: 1px solid var(--kalxa-gold-border);
             border-radius: 18px;
             background: var(--kalxa-gold-soft);
@@ -569,7 +568,7 @@
             color: var(--kalxa-gold);
             font-size: 10px;
             font-weight: 800;
-            letter-spacing: 0.1em;
+            letter-spacing: 0.11em;
             text-transform: uppercase;
         }
 
@@ -578,7 +577,7 @@
             color: var(--kalxa-ink);
             font-size: 14px;
             font-weight: 600;
-            line-height: 1.6;
+            line-height: 1.62;
             white-space: pre-line;
         }
 
@@ -619,7 +618,7 @@
         }
 
         .business-info-card {
-            padding: 18px;
+            padding: 18px 20px;
             border: 1px solid var(--kalxa-border);
             border-radius: 18px;
             background: var(--kalxa-surface);
@@ -642,12 +641,12 @@
             color: var(--kalxa-ink-secondary);
             font-size: 14px;
             font-weight: 400;
-            line-height: 1.68;
+            line-height: 1.7;
             white-space: pre-line;
         }
 
         /* =========================================
-           CONTACT & PRIMARY ACTION HIERARCHY
+           CONTACT & GRADIENT GREY ACTION BUTTONS
         ========================================= */
         .listing-detail-contact {
             margin-top: 26px;
@@ -686,7 +685,7 @@
             margin: 0 0 14px;
             padding: 13px 16px;
             border: 1px solid var(--kalxa-border);
-            border-radius: 14px;
+            border-radius: 16px;
             background: var(--kalxa-surface);
             color: var(--kalxa-muted);
             font-size: 13.5px;
@@ -719,19 +718,22 @@
             min-height: 46px;
             padding: 12px 16px;
             border-radius: 14px;
-            background: var(--kalxa-surface);
-            border: 1px solid var(--kalxa-border-strong);
-            color: var(--kalxa-ink);
+            background: var(--kalxa-btn-grey);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #ffffff;
             font-size: 12.5px;
             font-weight: 700;
             letter-spacing: -0.01em;
             text-decoration: none;
-            transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease, opacity 0.2s ease;
+            box-shadow: var(--kalxa-shadow-btn);
+            transition: background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
         }
 
         .listing-action-button:hover {
-            border-color: var(--kalxa-gold-border);
-            background: var(--kalxa-card);
+            background: var(--kalxa-btn-grey-hover);
+            color: #ffffff;
+            transform: translateY(-1px);
+            box-shadow: var(--kalxa-shadow-float);
         }
 
         .listing-action-button:active {
@@ -740,40 +742,27 @@
 
         .whatsapp-button {
             grid-column: 1 / -1;
-            background: var(--kalxa-ink);
-            color: #ffffff;
-            border-color: var(--kalxa-ink);
             min-height: 50px;
             font-size: 13px;
+            background: var(--kalxa-btn-grey-hover);
         }
 
-        .whatsapp-button:hover {
-            background: #242422;
-            border-color: #242422;
-            color: #ffffff;
-            opacity: 0.97;
-        }
-
-        .call-button {
-            background: var(--kalxa-card);
-            color: var(--kalxa-ink);
-        }
-
+        .call-button,
         .directions-button {
-            background: var(--kalxa-card);
-            color: var(--kalxa-ink);
+            background: var(--kalxa-btn-grey);
+            color: #ffffff;
         }
 
         /* =========================================
-           SHARE FEEDBACK & SUBTLE ACTION
+           SHARE FEEDBACK
         ========================================= */
         .listing-share-section {
-            margin-top: 14px;
+            margin-top: 12px;
         }
 
         .listing-share-feedback {
             min-height: 16px;
-            margin-top: 8px;
+            margin-top: 6px;
             text-align: center;
             color: var(--kalxa-gold);
             font-size: 12px;
@@ -781,7 +770,7 @@
         }
 
         /* =========================================
-           CLAIM LISTING
+           CLAIM LISTING (GRADIENT GREY BUTTON)
         ========================================= */
         .claim-listing-box {
             margin-top: 26px;
@@ -794,7 +783,7 @@
         .claim-listing-label {
             margin-bottom: 5px;
             color: var(--kalxa-ink);
-            font-size: 14px;
+            font-size: 14.5px;
             font-weight: 700;
             letter-spacing: -0.01em;
         }
@@ -813,18 +802,22 @@
             gap: 12px;
             width: 100%;
             padding: 13px 16px;
-            background: var(--kalxa-gold);
+            background: var(--kalxa-btn-grey);
+            border: 1px solid rgba(255, 255, 255, 0.16);
             color: #ffffff;
-            border-radius: 13px;
+            border-radius: 14px;
             text-decoration: none;
             font-size: 12.5px;
             font-weight: 700;
             letter-spacing: -0.01em;
-            transition: opacity 0.2s ease, transform 0.15s ease;
+            box-shadow: var(--kalxa-shadow-btn);
+            transition: background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
         }
 
         .claim-listing-button:hover {
-            opacity: 0.92;
+            background: var(--kalxa-btn-grey-hover);
+            transform: translateY(-1px);
+            box-shadow: var(--kalxa-shadow-float);
         }
 
         .claim-listing-arrow {
@@ -862,7 +855,7 @@
         }
 
         /* =========================================
-           FULLSCREEN IMAGE VIEWER MODAL (GRADIENT GREY + FIT + SWIPE)
+           FULLSCREEN IMAGE VIEWER MODAL (GRADIENT GREY)
         ========================================= */
         .image-modal {
             position: fixed;
@@ -888,8 +881,8 @@
             align-items: center;
             justify-content: center;
             width: 100%;
-            max-width: 920px;
-            height: 82vh;
+            max-width: 960px;
+            height: 84svh;
             user-select: none;
             -webkit-user-select: none;
         }
@@ -899,10 +892,10 @@
             height: 100%;
             max-width: 100%;
             max-height: 100%;
-            border-radius: 16px;
+            border-radius: 18px;
             object-fit: contain;
             object-position: center center;
-            box-shadow: 0 18px 44px rgba(15, 16, 19, 0.35);
+            box-shadow: 0 20px 48px rgba(15, 16, 19, 0.35);
             user-select: none;
             -webkit-user-drag: none;
         }
@@ -917,9 +910,9 @@
             justify-content: center;
             width: 42px;
             height: 42px;
-            border: 1px solid rgba(255, 255, 255, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.24);
             border-radius: 50%;
-            background: var(--kalxa-grey-gradient);
+            background: var(--kalxa-btn-grey);
             color: #ffffff;
             cursor: pointer;
             box-shadow: var(--kalxa-shadow-float);
@@ -927,7 +920,7 @@
         }
 
         .image-modal-close:hover {
-            background: var(--kalxa-grey-gradient-hover);
+            background: var(--kalxa-btn-grey-hover);
             transform: scale(1.05);
         }
 
@@ -941,9 +934,9 @@
             justify-content: center;
             width: 44px;
             height: 44px;
-            border: 1px solid rgba(255, 255, 255, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.24);
             border-radius: 50%;
-            background: var(--kalxa-grey-gradient);
+            background: var(--kalxa-btn-grey);
             color: #ffffff;
             cursor: pointer;
             box-shadow: var(--kalxa-shadow-float);
@@ -951,7 +944,7 @@
         }
 
         .image-modal-arrow:hover {
-            background: var(--kalxa-grey-gradient-hover);
+            background: var(--kalxa-btn-grey-hover);
             transform: translateY(-50%) scale(1.05);
         }
 
@@ -973,7 +966,7 @@
             padding: 6px 14px;
             border-radius: 999px;
             border: 1px solid rgba(255, 255, 255, 0.22);
-            background: var(--kalxa-grey-gradient);
+            background: var(--kalxa-btn-grey);
             color: #ffffff;
             font-size: 12px;
             font-weight: 600;
@@ -982,7 +975,7 @@
         }
 
         /* =========================================
-           MOBILE STICKY QUICK ACTION BAR
+           MOBILE STICKY QUICK ACTION BAR (GRADIENT GREY)
         ========================================= */
         .mobile-business-actions {
             display: none;
@@ -991,11 +984,13 @@
         @media (max-width: 600px) {
             .listing-detail-main {
                 padding: 22px 18px;
-                border-radius: 22px;
+                border-radius: 24px;
             }
 
             .listing-gallery-slide {
-                height: 276px;
+                height: min(350px, 56svh);
+                min-height: 240px;
+                padding: 10px;
             }
 
             .listing-gallery-arrow {
@@ -1007,7 +1002,7 @@
             }
 
             .image-modal-stage {
-                height: 76vh;
+                height: 76svh;
             }
 
             .mobile-business-actions {
@@ -1021,7 +1016,7 @@
                 padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
                 overflow-x: auto;
                 border-top: 1px solid var(--kalxa-border);
-                background: rgba(247, 246, 242, 0.86);
+                background: rgba(247, 246, 242, 0.88);
                 backdrop-filter: blur(16px);
                 -webkit-backdrop-filter: blur(16px);
                 box-shadow: 0 -8px 24px rgba(20, 20, 19, 0.06);
@@ -1036,20 +1031,21 @@
                 min-width: 84px;
                 min-height: 44px;
                 padding: 10px 12px;
-                border: 1px solid var(--kalxa-border-strong);
+                border: 1px solid rgba(255, 255, 255, 0.16);
                 border-radius: 13px;
-                background: var(--kalxa-card);
-                color: var(--kalxa-ink);
+                background: var(--kalxa-btn-grey);
+                color: #ffffff;
                 text-decoration: none;
                 font-size: 12px;
                 font-weight: 700;
                 letter-spacing: -0.01em;
+                box-shadow: var(--kalxa-shadow-btn);
             }
 
             .mobile-business-action.primary {
-                background: var(--kalxa-ink);
+                background: var(--kalxa-btn-grey-hover);
                 color: #ffffff;
-                border-color: var(--kalxa-ink);
+                border-color: rgba(255, 255, 255, 0.22);
             }
         }
     </style>
@@ -1145,7 +1141,7 @@
                         onclick="openImageModalFromButton(this)">
                     <img src="{{ image_url }}"
                          alt="{{ item.title }} - Image {{ loop.index }}"
-                         loading="{% if loop.first %}eager{% else %}lazy{% endif %}">
+                         loading="eager">
                 </button>
                 {% endfor %}
             </div>
@@ -1790,7 +1786,6 @@
         scrollToImage(currentIndex + direction);
     };
 
-    /* Pointer / mouse drag swipe support on desktop track as well as native touch swipe */
     track.addEventListener("pointerdown", function (event) {
         if (event.pointerType === "mouse" && event.button === 0) {
             isDraggingSlide = true;
