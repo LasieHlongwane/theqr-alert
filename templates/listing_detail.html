@@ -176,10 +176,13 @@
     }
 
     /* =========================================
-       HERO IMAGE GALLERY (FULL-WIDTH FIT + SWIPE)
+       HERO IMAGE GALLERY (CENTERED FULL VIEW + SWIPE)
        ========================================= */
     .listing-detail-gallery {
       position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       width: 100%;
       min-width: 0;
       margin-bottom: 22px;
@@ -188,7 +191,7 @@
     .listing-gallery-track {
       display: flex;
       flex-flow: row nowrap;
-      align-items: stretch;
+      align-items: center;
       width: 100%;
       overflow-x: auto;
       overflow-y: hidden;
@@ -217,11 +220,11 @@
       min-width: 100%;
       height: 360px;
       padding: 0;
-      margin: 0;
+      margin: 0 auto;
       border: 0;
       background: var(--kalxa-surface);
       overflow: hidden;
-      scroll-snap-align: start;
+      scroll-snap-align: center;
       scroll-snap-stop: always;
       cursor: pointer;
       user-select: none;
@@ -232,6 +235,7 @@
       display: block;
       width: 100%;
       height: 100%;
+      margin: 0 auto;
       object-fit: contain;
       object-position: center center;
       pointer-events: none;
@@ -752,18 +756,18 @@
 
     .whatsapp-button {
       grid-column: 1 / -1;
-      background: var(--kalxa-ink);
-      color: #ffffff;
-      border-color: var(--kalxa-ink);
+      background: #ffffff;
+      color: var(--kalxa-ink);
+      border-color: var(--kalxa-border-strong);
       min-height: 52px;
       font-size: 13.5px;
+      box-shadow: 0 2px 8px rgba(20, 20, 19, 0.04);
     }
 
     .whatsapp-button:hover {
-      background: #242422;
-      border-color: #242422;
-      color: #ffffff;
-      opacity: 0.97;
+      background: #ffffff;
+      border-color: var(--kalxa-gold-border);
+      color: var(--kalxa-ink);
     }
 
     .call-button,
@@ -1083,9 +1087,9 @@
       }
 
       .mobile-business-action.primary {
-        background: var(--kalxa-ink);
-        color: #ffffff;
-        border-color: var(--kalxa-ink);
+        background: #ffffff;
+        color: var(--kalxa-ink);
+        border-color: var(--kalxa-border-strong);
       }
     }
   </style>
@@ -1766,6 +1770,12 @@
         return;
       }
 
+      function getCenteredScrollLeft(index) {
+        const slide = slides[index];
+        const slideCenter = slide.offsetLeft + (slide.offsetWidth / 2);
+        return Math.max(0, slideCenter - (track.clientWidth / 2));
+      }
+
       function updateGallery(index) {
         currentIndex = Math.max(0, Math.min(index, totalImages - 1));
         if (counter) {
@@ -1785,25 +1795,22 @@
         }
       }
 
-      function scrollToImage(index) {
+      function scrollToImage(index, instant) {
         index = Math.max(0, Math.min(index, totalImages - 1));
-        const slide = slides[index];
-        const trackRect = track.getBoundingClientRect();
-        const slideRect = slide.getBoundingClientRect();
-        const scrollPosition = track.scrollLeft + (slideRect.left - trackRect.left);
+        const targetScrollLeft = getCenteredScrollLeft(index);
         track.scrollTo({
-          left: scrollPosition,
-          behavior: "smooth"
+          left: targetScrollLeft,
+          behavior: instant ? "auto" : "smooth"
         });
         updateGallery(index);
       }
 
       window.goToGalleryImage = function (index) {
-        scrollToImage(index);
+        scrollToImage(index, false);
       };
 
       window.moveGallery = function (direction) {
-        scrollToImage(currentIndex + direction);
+        scrollToImage(currentIndex + direction, false);
       };
 
       /* Pointer / mouse drag swipe support on desktop track as well as native touch swipe */
@@ -1825,9 +1832,9 @@
         if (Math.abs(deltaX) > 40 && Math.abs(deltaX) > Math.abs(deltaY)) {
           suppressClickOnce = true;
           if (deltaX < 0 && currentIndex < totalImages - 1) {
-            scrollToImage(currentIndex + 1);
+            scrollToImage(currentIndex + 1, false);
           } else if (deltaX > 0 && currentIndex > 0) {
-            scrollToImage(currentIndex - 1);
+            scrollToImage(currentIndex - 1, false);
           }
           setTimeout(function () {
             suppressClickOnce = false;
@@ -1845,13 +1852,13 @@
           clearTimeout(scrollTimeout);
         }
         scrollTimeout = setTimeout(function () {
-          const trackRect = track.getBoundingClientRect();
+          const trackCenter = track.scrollLeft + (track.clientWidth / 2);
           let closestIndex = 0;
           let closestDistance = Infinity;
 
           slides.forEach(function (slide, index) {
-            const slideRect = slide.getBoundingClientRect();
-            const distance = Math.abs(slideRect.left - trackRect.left);
+            const slideCenter = slide.offsetLeft + (slide.offsetWidth / 2);
+            const distance = Math.abs(slideCenter - trackCenter);
             if (distance < closestDistance) {
               closestDistance = distance;
               closestIndex = index;
@@ -1874,13 +1881,14 @@
         if (hint) hint.hidden = true;
       }
 
-      track.scrollLeft = 0;
-      updateGallery(0);
+      function syncCurrentSlidePosition() {
+        scrollToImage(currentIndex, true);
+      }
 
-      window.addEventListener("load", function () {
-        track.scrollLeft = 0;
-        updateGallery(0);
-      }, { once: true });
+      syncCurrentSlidePosition();
+      window.addEventListener("load", syncCurrentSlidePosition, { once: true });
+      window.addEventListener("pageshow", syncCurrentSlidePosition);
+      window.addEventListener("resize", syncCurrentSlidePosition, { passive: true });
 
       function updateModal() {
         modalIndex = Math.max(0, Math.min(modalIndex, totalImages - 1));
