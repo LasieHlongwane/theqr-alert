@@ -112,15 +112,28 @@
 
 
         /* =========================================
-           TRANSPARENT HEADER OVERRIDE
+           TRANSPARENT HEADER OVERRIDE (TOP & SCROLL)
         ========================================== */
 
-        .access-header,
-        .access-header .public-brand-wrap {
+        body.lac-public-body header.access-header,
+        body.lac-public-body .access-header,
+        body.lac-public-body .access-header:not(.scrolled),
+        body.lac-public-body .access-header.is-top,
+        .access-header .public-brand-wrap,
+        .access-header .lac-brand,
+        .access-header .lac-tagline {
             background: transparent !important;
             background-color: transparent !important;
+            background-image: none !important;
             box-shadow: none !important;
             border-bottom: none !important;
+        }
+
+        body.lac-public-body .access-header::before,
+        body.lac-public-body .access-header::after {
+            background: transparent !important;
+            background-color: transparent !important;
+            content: none !important;
         }
 
 
@@ -2152,21 +2165,6 @@
     </main>
 
 
-    <footer class="public-footer">
-
-        <div class="footer-brand">
-            KALXA
-        </div>
-
-        <div class="footer-tagline">
-            POWERED BY LaC
-        </div>
-
-        <div class="footer-zone">
-            📍 {{ zone.name }}
-        </div>
-
-    </footer>
 
 </div>
 
