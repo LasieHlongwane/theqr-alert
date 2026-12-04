@@ -1,2719 +1,1942 @@
-<!DOCTYPE html><html lang="en">
-<head><meta charset="UTF-8">
-
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<meta name="theme-color" content="#f4f6f9">
-
-<title>{{ item.title }} | Kalxa</title>
-
-<!-- PWA -->
-
-<link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
-
-<link rel="icon"
-      type="image/png"
-      sizes="192x192"
-      href="{{ url_for('static', filename='icons/lac-192.png') }}">
-
-<link rel="apple-touch-icon"
-      sizes="192x192"
-      href="{{ url_for('static', filename='icons/lac-192.png') }}">
-
-<meta name="application-name" content="Kalxa">
-
-<meta name="apple-mobile-web-app-capable" content="yes">
-
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-
-<meta name="apple-mobile-web-app-title" content="Kalxa">
-
-<meta name="mobile-web-app-capable" content="yes">
-
-
-<!-- MAIN CSS -->
-
-<link rel="stylesheet"
-      href="{{ url_for('static', filename='css/style.css') }}">
-
-
-<style>
-
-    /* =========================================
-       GLOBAL
-    ========================================= */
-
-    :root {
-        --kalxa-bg: #f4f6f9;
-        --kalxa-card: #ffffff;
-        --kalxa-card-alt: #edf2f7;
-        --kalxa-gold: #b7791f;
-        --kalxa-border: rgba(0, 0, 0, 0.1);
-        --kalxa-text: #1a202c;
-        --kalxa-muted: #4a5568;
-    }
-
-    body.lac-public-body {
-        background-color: var(--kalxa-bg) !important;
-        color: var(--kalxa-text);
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        -webkit-font-smoothing: antialiased;
-    }
-
-    .listing-detail-container {
-        width: 100%;
-        max-width: 700px;
-        margin: 0 auto;
-        padding: 0 16px 130px;
-        box-sizing: border-box;
-    }
-
-
-    /* =========================================
-       BACK LINK
-    ========================================= */
-
-    .listing-detail-back {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        margin: 12px 0 16px;
-        padding: 8px 14px;
-        border-radius: 999px;
-        background: var(--kalxa-card);
-        border: 1px solid var(--kalxa-border);
-        color: var(--kalxa-muted);
-        text-decoration: none;
-        font-size: 11px;
-        font-weight: 800;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-        transition: all 0.2s ease;
-    }
-
-    .listing-detail-back:hover {
-        color: var(--kalxa-gold);
-        border-color: var(--kalxa-gold);
-    }
-
-
-    /* =========================================
-       LOCAL CONTEXT
-    ========================================= */
-
-    .listing-local-context {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        margin-bottom: 18px;
-    }
-
-    .location-label {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        padding: 8px 14px;
-        border: 1px solid var(--kalxa-border);
-        border-radius: 999px;
-        background: var(--kalxa-card);
-        color: var(--kalxa-text);
-        font-size: 12px;
-        font-weight: 800;
-    }
-
-    .listing-local-label {
-        padding: 6px 12px;
-        border-radius: 999px;
-        background: var(--kalxa-card);
-        border: 1px solid var(--kalxa-border);
-        color: var(--kalxa-muted);
-        font-size: 9px;
-        font-weight: 900;
-        letter-spacing: 0.8px;
-        text-transform: uppercase;
-    }
-
-
-    /* =========================================
-       SWIPEABLE IMAGE GALLERY
-    ========================================= */
-
-    .listing-detail-gallery {
-        position: relative;
-        display: block;
-        width: 100%;
-        min-width: 0;
-        margin-bottom: 24px;
-        box-sizing: border-box;
-        overflow: hidden;
-    }
-
-    .listing-gallery-track {
-        display: flex;
-        flex-flow: row nowrap;
-        align-items: stretch;
-
-        width: 100%;
-        min-width: 0;
-
-        gap: 0;
-        padding: 0;
-
-        overflow-x: auto;
-        overflow-y: hidden;
-
-        scroll-snap-type: x mandatory;
-        scroll-behavior: smooth;
-
-        -webkit-overflow-scrolling: touch;
-
-        scrollbar-width: none;
-
-        border-radius: 20px;
-        border: 1px solid var(--kalxa-border);
-
-        background: var(--kalxa-card-alt);
-
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-
-        box-sizing: border-box;
-    }
-
-    .listing-gallery-track::-webkit-scrollbar {
-        display: none;
-    }
-
-    .listing-gallery-slide {
-        position: relative;
-
-        display: block;
-        box-sizing: border-box;
-
-        flex: 0 0 100%;
-
-        width: 100%;
-        min-width: 100%;
-        max-width: 100%;
-
-        height: 300px;
-
-        padding: 0;
-        margin: 0;
-
-        border: 0;
-        border-radius: 0;
-
-        background: var(--kalxa-card-alt);
-
-        overflow: hidden;
-
-        scroll-snap-align: start;
-        scroll-snap-stop: always;
-
-        cursor: pointer;
-    }
-
-    .listing-gallery-slide img {
-        display: block;
-
-        width: 100%;
-        height: 100%;
-
-        min-width: 100%;
-        max-width: 100%;
-
-        object-fit: contain;
-        object-position: center center;
-
-        background: var(--kalxa-card-alt);
-
-        transition: transform 0.3s ease;
-    }
-
-    .listing-gallery-slide:hover img {
-        transform: scale(1.01);
-    }
-
-
-    /* =========================================
-       GALLERY NAVIGATION
-    ========================================= */
-
-    .listing-gallery-arrow {
-        position: absolute;
-
-        top: 50%;
-        transform: translateY(-50%);
-
-        z-index: 5;
-
-        display: flex;
-        align-items: center;
-        justify-content: center;
-
-        width: 38px;
-        height: 38px;
-
-        padding: 0;
-
-        border: 1px solid rgba(255, 255, 255, 0.5);
-        border-radius: 50%;
-
-        background: rgba(0, 0, 0, 0.48);
-
-        color: #ffffff;
-
-        font-size: 24px;
-        font-weight: 700;
-
-        cursor: pointer;
-
-        backdrop-filter: blur(5px);
-        -webkit-backdrop-filter: blur(5px);
-
-        transition: background 0.2s ease;
-    }
-
-    .listing-gallery-arrow:hover {
-        background: rgba(0, 0, 0, 0.75);
-    }
-
-    .listing-gallery-prev {
-        left: 12px;
-    }
-
-    .listing-gallery-next {
-        right: 12px;
-    }
-
-    .listing-gallery-arrow[hidden] {
-        display: none;
-    }
-
-
-    /* =========================================
-       IMAGE COUNTER
-    ========================================= */
-
-    .listing-gallery-counter {
-        position: absolute;
-
-        right: 12px;
-        bottom: 14px;
-
-        z-index: 5;
-
-        padding: 7px 12px;
-
-        border-radius: 999px;
-
-        background: rgba(0, 0, 0, 0.58);
-
-        color: #ffffff;
-
-        font-size: 11px;
-        font-weight: 850;
-
-        backdrop-filter: blur(5px);
-        -webkit-backdrop-filter: blur(5px);
-    }
-
-    .listing-gallery-counter[hidden] {
-        display: none;
-    }
-
-
-    /* =========================================
-       IMAGE INDICATORS
-    ========================================= */
-
-    .listing-gallery-dots {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 7px;
-
-        margin-top: 12px;
-    }
-
-    .listing-gallery-dot {
-        width: 7px;
-        height: 7px;
-
-        padding: 0;
-
-        border: none;
-        border-radius: 50%;
-
-        background: #cbd5e0;
-
-        cursor: pointer;
-
-        transition: all 0.2s ease;
-    }
-
-    .listing-gallery-dot.active {
-        width: 22px;
-        border-radius: 999px;
-        background: var(--kalxa-gold);
-    }
-
-    .listing-gallery-dots[hidden] {
-        display: none;
-    }
-
-    .listing-gallery-hint {
-        margin: 8px 0 0;
-        text-align: center;
-        color: var(--kalxa-muted);
-        font-size: 10px;
-        font-weight: 700;
-    }
-
-    .listing-gallery-hint[hidden] {
-        display: none;
-    }
-
-
-    /* =========================================
-       MAIN LISTING CARD
-    ========================================= */
-
-    .listing-detail-main {
-        background: var(--kalxa-card);
-        border: 1px solid var(--kalxa-border);
-        border-radius: 24px;
-        padding: 24px;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
-    }
-
-    .listing-badge-row {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 6px;
-        margin-bottom: 16px;
-    }
-
-    .featured,
-    .verified-business-badge,
-    .local-business-badge,
-    .listing-detail-category-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        padding: 5px 10px;
-        border-radius: 999px;
-        font-size: 9px;
-        font-weight: 900;
-        letter-spacing: 0.5px;
-        text-transform: uppercase;
-    }
-
-    .featured {
-        background: rgba(183, 121, 31, 0.1);
-        color: var(--kalxa-gold);
-        border: 1px solid rgba(183, 121, 31, 0.25);
-    }
-
-    .verified-business-badge {
-        background: rgba(39, 174, 96, 0.1);
-        color: #27ae60;
-        border: 1px solid rgba(39, 174, 96, 0.25);
-    }
-
-    .local-business-badge,
-    .listing-detail-category-badge {
-        background: var(--kalxa-card-alt);
-        border: 1px solid var(--kalxa-border);
-        color: var(--kalxa-text);
-    }
-
-    .listing-detail-main h1 {
-        margin: 0 0 8px;
-        color: #1a202c;
-        font-size: clamp(24px, 5vw, 30px);
-        font-weight: 900;
-        letter-spacing: -0.5px;
-        line-height: 1.2;
-    }
-
-
-    /* =========================================
-       LISTING VIEW COUNT
-    ========================================= */
-
-    .listing-view-count {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-
-        margin: 0 0 16px;
-        padding: 7px 11px;
-
-        border: 1px solid var(--kalxa-border);
-        border-radius: 999px;
-
-        background: var(--kalxa-card-alt);
-
-        color: var(--kalxa-muted);
-
-        font-size: 11px;
-        font-weight: 800;
-    }
-
-    .listing-view-count-icon {
-        font-size: 14px;
-        line-height: 1;
-    }
-
-    .listing-view-count-number {
-        color: var(--kalxa-text);
-        font-weight: 900;
-    }
-
-    .listing-detail-description {
-        margin: 18px 0 0;
-        color: #2d3748;
-        font-size: 14px;
-        font-weight: 500;
-        line-height: 1.7;
-        white-space: pre-line;
-        background: var(--kalxa-card-alt);
-        padding: 16px;
-        border-radius: 14px;
-        border: 1px solid var(--kalxa-border);
-    }
-
-
-    /* =========================================
-       BUSINESS IDENTITY
-    ========================================= */
-
-    .business-identity {
-        margin: 20px 0;
-        padding: 16px;
-        border: 1px solid var(--kalxa-border);
-        border-radius: 16px;
-        background: var(--kalxa-card-alt);
-    }
-
-    .business-identity-label {
-        margin-bottom: 4px;
-        color: var(--kalxa-muted);
-        font-size: 9px;
-        font-weight: 900;
-        letter-spacing: 0.8px;
-        text-transform: uppercase;
-    }
-
-    .business-identity-name {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        color: var(--kalxa-text);
-        font-size: 15px;
-        font-weight: 900;
-    }
-
-    .business-identity-location {
-        margin-top: 4px;
-        color: var(--kalxa-muted);
-        font-size: 11px;
-        font-weight: 700;
-    }
-
-
-    /* =========================================
-       CORE DETAILS
-    ========================================= */
-
-    .listing-detail-info-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-        gap: 10px;
-        margin: 20px 0;
-    }
-
-    .listing-detail-info-grid > div {
-        padding: 14px;
-        border-radius: 14px;
-        background: var(--kalxa-card-alt);
-        border: 1px solid var(--kalxa-border);
-    }
-
-    .listing-detail-info-grid span {
-        display: block;
-        margin-bottom: 4px;
-        color: var(--kalxa-muted);
-        font-size: 9px;
-        font-weight: 900;
-        text-transform: uppercase;
-        letter-spacing: 0.6px;
-    }
-
-    .listing-detail-info-grid strong {
-        color: var(--kalxa-text);
-        font-size: 13px;
-        font-weight: 850;
-    }
-
-
-    /* =========================================
-       SPECIAL OFFER
-    ========================================= */
-
-    .listing-special-offer {
-        position: relative;
-        overflow: hidden;
-        margin: 20px 0;
-        padding: 16px;
-        border: 1px solid rgba(183, 121, 31, 0.3);
-        border-radius: 16px;
-        background: rgba(183, 121, 31, 0.05);
-    }
-
-    .listing-special-offer::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 4px;
-        height: 100%;
-        background: var(--kalxa-gold);
-    }
-
-    .listing-special-offer-label {
-        margin-bottom: 4px;
-        color: var(--kalxa-gold);
-        font-size: 10px;
-        font-weight: 900;
-        letter-spacing: 0.8px;
-        text-transform: uppercase;
-    }
-
-    .listing-special-offer-text {
-        margin: 0;
-        color: var(--kalxa-text);
-        font-size: 13.5px;
-        font-weight: 750;
-        line-height: 1.6;
-        white-space: pre-line;
-    }
-
-
-    /* =========================================
-       BUSINESS INFORMATION
-    ========================================= */
-
-    .business-information {
-        margin-top: 24px;
-        padding-top: 20px;
-        border-top: 1px solid var(--kalxa-border);
-    }
-
-    .business-information-header {
-        margin-bottom: 12px;
-    }
-
-    .business-information-eyebrow {
-        margin: 0 0 2px;
-        color: var(--kalxa-muted);
-        font-size: 9px;
-        font-weight: 900;
-        letter-spacing: 1px;
-        text-transform: uppercase;
-    }
-
-    .business-information-title {
-        margin: 0;
-        color: var(--kalxa-text);
-        font-size: 18px;
-        font-weight: 900;
-    }
-
-    .business-information-grid {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 10px;
-    }
-
-    .business-info-card {
-        padding: 16px;
-        border: 1px solid var(--kalxa-border);
-        border-radius: 16px;
-        background: var(--kalxa-card-alt);
-    }
-
-    .business-info-label {
-        display: block;
-        margin-bottom: 6px;
-        color: var(--kalxa-gold);
-        font-size: 9px;
-        font-weight: 900;
-        letter-spacing: 0.6px;
-        text-transform: uppercase;
-    }
-
-    .business-info-value {
-        margin: 0;
-        color: #2d3748;
-        font-size: 13.5px;
-        font-weight: 650;
-        line-height: 1.65;
-        white-space: pre-line;
-    }
-
-
-    /* =========================================
-       CONTACT
-    ========================================= */
-
-    .listing-detail-contact {
-        margin-top: 24px;
-        padding-top: 20px;
-        border-top: 1px solid var(--kalxa-border);
-    }
-
-    .listing-contact-eyebrow {
-        margin: 0 0 2px;
-        color: var(--kalxa-muted);
-        font-size: 9px;
-        font-weight: 900;
-        letter-spacing: 1px;
-        text-transform: uppercase;
-    }
-
-    .listing-detail-contact h2 {
-        margin: 0 0 6px;
-        color: var(--kalxa-text);
-        font-size: 18px;
-        font-weight: 900;
-    }
-
-    .listing-action-intro {
-        margin: 0 0 14px;
-        color: var(--kalxa-muted);
-        font-size: 12px;
-        line-height: 1.5;
-    }
-
-    .listing-public-phone {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        margin: 12px 0 16px;
-        padding: 14px;
-        border: 1px solid var(--kalxa-border);
-        border-radius: 14px;
-        background: var(--kalxa-card-alt);
-        color: var(--kalxa-text);
-        font-size: 13px;
-        font-weight: 850;
-    }
-
-    .listing-public-phone a {
-        color: var(--kalxa-gold);
-        text-decoration: none;
-        word-break: break-word;
-    }
-
-    .listing-actions {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
-        gap: 8px;
-    }
-
-    .listing-action-button {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        padding: 12px 10px;
-        border-radius: 12px;
-        background: var(--kalxa-card-alt);
-        border: 1px solid var(--kalxa-border);
-        color: var(--kalxa-text);
-        font-size: 11px;
-        font-weight: 850;
-        text-decoration: none;
-        transition: all 0.2s ease;
-    }
-
-    .listing-action-button:hover {
-        border-color: var(--kalxa-gold);
-    }
-
-    .listing-action-button:active {
-        transform: scale(0.97);
-    }
-
-    .call-button {
-        background: rgba(39, 174, 96, 0.1);
-        color: #27ae60;
-        border-color: rgba(39, 174, 96, 0.25);
-    }
-
-    .whatsapp-button {
-        background: rgba(37, 211, 102, 0.1);
-        color: #25d366;
-        border-color: rgba(37, 211, 102, 0.25);
-    }
-
-    .directions-button {
-        background: rgba(41, 128, 185, 0.1);
-        color: #2980b9;
-        border-color: rgba(41, 128, 185, 0.25);
-    }
-
-    .ticket-button {
-        background: var(--kalxa-gold);
-        color: #ffffff;
-        border-color: var(--kalxa-gold);
-        font-weight: 900;
-    }
-
-
-    /* =========================================
-       SHARE
-    ========================================= */
-
-    .listing-share-section {
-        margin-top: 20px;
-    }
-
-    .listing-share-button {
-        width: 100%;
-        min-height: 44px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        padding: 12px;
-        border-radius: 12px;
-        background: var(--kalxa-card-alt);
-        border: 1px solid var(--kalxa-border);
-        color: var(--kalxa-text);
-        font-size: 11px;
-        font-weight: 850;
-        cursor: pointer;
-        transition: all 0.2s ease;
-    }
-
-    .listing-share-button:hover {
-        border-color: var(--kalxa-gold);
-        color: var(--kalxa-gold);
-    }
-
-    .listing-share-feedback {
-        margin-top: 6px;
-        text-align: center;
-        color: var(--kalxa-gold);
-        font-size: 10px;
-        font-weight: 750;
-    }
-
-
-    /* =========================================
-       CLAIM LISTING
-    ========================================= */
-
-    .claim-listing-box {
-        margin-top: 24px;
-        padding: 18px;
-        background: var(--kalxa-card-alt);
-        border: 1px solid var(--kalxa-border);
-        border-radius: 18px;
-    }
-
-    .claim-listing-label {
-        margin-bottom: 4px;
-        color: var(--kalxa-text);
-        font-size: 14px;
-        font-weight: 900;
-    }
-
-    .claim-listing-text {
-        margin: 0 0 14px;
-        color: var(--kalxa-muted);
-        font-size: 12px;
-        line-height: 1.5;
-    }
-
-    .claim-listing-button {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        width: 100%;
-        padding: 12px 14px;
-        background: var(--kalxa-gold);
-        color: #ffffff;
-        border-radius: 12px;
-        text-decoration: none;
-        font-size: 12px;
-        font-weight: 900;
-        transition: opacity 0.15s ease;
-    }
-
-    .claim-listing-button:hover {
-        opacity: 0.9;
-    }
-
-    .claim-listing-arrow {
-        flex-shrink: 0;
-        font-size: 16px;
-        line-height: 1;
-    }
-
-    .claim-listing-box.pending {
-        background: var(--kalxa-card);
-    }
-
-    .claim-pending-status {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        margin-top: 4px;
-        padding: 5px 10px;
-        border: 1px solid var(--kalxa-border);
-        border-radius: 999px;
-        background: var(--kalxa-card-alt);
-        color: var(--kalxa-muted);
-        font-size: 10px;
-        font-weight: 900;
-        letter-spacing: 0.4px;
-        text-transform: uppercase;
-    }
-
-
-    /* =========================================
-       FULLSCREEN IMAGE MODAL
-    ========================================= */
-
-    .image-modal {
-        position: fixed;
-        inset: 0;
-
-        z-index: 9999;
-
-        display: none;
-        align-items: center;
-        justify-content: center;
-
-        padding: 20px;
-
-        background: rgba(0, 0, 0, 0.96);
-    }
-
-    .image-modal.show {
-        display: flex;
-    }
-
-    .image-modal-content {
-        max-width: 100%;
-        max-height: 85vh;
-
-        object-fit: contain;
-
-        user-select: none;
-        -webkit-user-drag: none;
-    }
-
-    .image-modal-close {
-        position: absolute;
-        top: 20px;
-        right: 20px;
-
-        z-index: 10;
-
-        width: 42px;
-        height: 42px;
-
-        border: none;
-        border-radius: 50%;
-
-        background: rgba(255, 255, 255, 0.15);
-
-        color: #ffffff;
-
-        font-size: 28px;
-        cursor: pointer;
-    }
-
-    .image-modal-arrow {
-        position: absolute;
-        top: 50%;
-        transform: translateY(-50%);
-
-        z-index: 10;
-
-        width: 42px;
-        height: 42px;
-
-        border: none;
-        border-radius: 50%;
-
-        background: rgba(255, 255, 255, 0.18);
-
-        color: #ffffff;
-        font-size: 26px;
-
-        cursor: pointer;
-    }
-
-    .image-modal-prev {
-        left: 12px;
-    }
-
-    .image-modal-next {
-        right: 12px;
-    }
-
-    .image-modal-arrow[hidden] {
-        display: none;
-    }
-
-    .image-modal-counter {
-        position: absolute;
-        bottom: 22px;
-
-        color: #ffffff;
-
-        font-size: 12px;
-        font-weight: 800;
-    }
-
-
-    /* =========================================
-       MOBILE QUICK ACTION BAR
-    ========================================= */
-
-    .mobile-business-actions {
-        display: none;
-    }
-
-    @media (max-width: 600px) {
-
-        .listing-detail-main {
-            padding: 20px;
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f7f6f2">
+    <title>{{ item.title }} | Kalxa</title>
+
+    <!-- PWA -->
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+    <link rel="icon"
+          type="image/png"
+          sizes="192x192"
+          href="{{ url_for('static', filename='icons/lac-192.png') }}">
+    <link rel="apple-touch-icon"
+          sizes="192x192"
+          href="{{ url_for('static', filename='icons/lac-192.png') }}">
+    <meta name="application-name" content="Kalxa">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Kalxa">
+    <meta name="mobile-web-app-capable" content="yes">
+
+    <!-- MAIN CSS -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        /* =========================================
+           LUXURY EDITORIAL THEME VARIABLES
+        ========================================= */
+        :root {
+            --kalxa-bg: #f7f6f2;
+            --kalxa-card: #ffffff;
+            --kalxa-surface: #f1efe9;
+            --kalxa-ink: #141413;
+            --kalxa-ink-secondary: #2c2b28;
+            --kalxa-muted: #6e6b63;
+            --kalxa-border: rgba(20, 20, 19, 0.09);
+            --kalxa-border-strong: rgba(20, 20, 19, 0.16);
+            --kalxa-gold: #a66c1b;
+            --kalxa-gold-soft: rgba(166, 108, 27, 0.09);
+            --kalxa-gold-border: rgba(166, 108, 27, 0.24);
+            --kalxa-verified: #1f7a4c;
+            --kalxa-verified-soft: rgba(31, 122, 76, 0.09);
+            --kalxa-shadow-card: 0 12px 34px -10px rgba(20, 20, 19, 0.07), 0 2px 8px rgba(20, 20, 19, 0.03);
+            --kalxa-shadow-float: 0 8px 24px rgba(20, 20, 19, 0.14);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body.lac-public-body {
+            margin: 0;
+            background-color: var(--kalxa-bg) !important;
+            color: var(--kalxa-ink);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            text-rendering: optimizeLegibility;
+        }
+
+        .kalxa-icon {
+            width: 15px;
+            height: 15px;
+            flex-shrink: 0;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.75;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .kalxa-icon-sm {
+            width: 13px;
+            height: 13px;
+        }
+
+        .kalxa-icon-lg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .listing-detail-container {
+            width: 100%;
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 14px 16px 136px;
+        }
+
+        /* =========================================
+           TOP BAR: BACK & SHARE
+        ========================================= */
+        .listing-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .listing-detail-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 15px;
+            border-radius: 999px;
+            background: var(--kalxa-card);
+            border: 1px solid var(--kalxa-border);
+            color: var(--kalxa-ink-secondary);
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            transition: border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+        }
+
+        .listing-detail-back:hover {
+            color: var(--kalxa-gold);
+            border-color: var(--kalxa-gold-border);
+        }
+
+        .listing-topbar-share {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 14px;
+            border-radius: 999px;
+            background: var(--kalxa-card);
+            border: 1px solid var(--kalxa-border);
+            color: var(--kalxa-ink-secondary);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+        }
+
+        .listing-topbar-share:hover {
+            color: var(--kalxa-gold);
+            border-color: var(--kalxa-gold-border);
+            background: var(--kalxa-surface);
+        }
+
+        /* =========================================
+           LOCAL CONTEXT PILL
+        ========================================= */
+        .listing-local-context {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .listing-local-context:empty {
+            display: none;
+        }
+
+        .listing-local-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: var(--kalxa-card);
+            border: 1px solid var(--kalxa-border);
+            color: var(--kalxa-muted);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        /* =========================================
+           HERO IMAGE GALLERY
+        ========================================= */
+        .listing-detail-gallery {
+            position: relative;
+            width: 100%;
+            min-width: 0;
+            margin-bottom: 20px;
+        }
+
+        .listing-gallery-track {
+            display: flex;
+            flex-flow: row nowrap;
+            align-items: stretch;
+            width: 100%;
+            overflow-x: auto;
+            overflow-y: hidden;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            border-radius: 24px;
+            border: 1px solid var(--kalxa-border);
+            background: var(--kalxa-surface);
+            box-shadow: var(--kalxa-shadow-card);
+        }
+
+        .listing-gallery-track::-webkit-scrollbar {
+            display: none;
         }
 
         .listing-gallery-slide {
-            height: 270px;
+            position: relative;
+            display: block;
+            flex: 0 0 100%;
+            width: 100%;
+            min-width: 100%;
+            height: 340px;
+            padding: 0;
+            margin: 0;
+            border: 0;
+            background: var(--kalxa-surface);
+            overflow: hidden;
+            scroll-snap-align: start;
+            scroll-snap-stop: always;
+            cursor: pointer;
+        }
+
+        .listing-gallery-slide img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center center;
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .listing-gallery-slide:hover img {
+            transform: scale(1.025);
         }
 
         .listing-gallery-arrow {
-            width: 34px;
-            height: 34px;
-            font-size: 21px;
-        }
-
-        .mobile-business-actions {
-            position: fixed;
-            left: 0;
-            right: 0;
-            bottom: 0;
-
-            z-index: 80;
-
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 5;
             display: flex;
-            gap: 8px;
-
-            padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
-
-            overflow-x: auto;
-
-            border-top: 1px solid var(--kalxa-border);
-
-            background: rgba(244, 246, 249, 0.96);
-
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-
-            box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.05);
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            padding: 0;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            border-radius: 50%;
+            background: rgba(20, 20, 19, 0.52);
+            color: #ffffff;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: var(--kalxa-shadow-float);
+            transition: background 0.2s ease, transform 0.2s ease;
         }
 
-        .mobile-business-action {
-            flex: 1 0 auto;
+        .listing-gallery-arrow:hover {
+            background: rgba(20, 20, 19, 0.78);
+            transform: translateY(-50%) scale(1.04);
+        }
 
+        .listing-gallery-prev {
+            left: 14px;
+        }
+
+        .listing-gallery-next {
+            right: 14px;
+        }
+
+        .listing-gallery-arrow[hidden] {
+            display: none;
+        }
+
+        .listing-gallery-counter {
+            position: absolute;
+            right: 14px;
+            bottom: 14px;
+            z-index: 5;
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: rgba(20, 20, 19, 0.62);
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .listing-gallery-counter[hidden] {
+            display: none;
+        }
+
+        .listing-gallery-dots {
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 6px;
-
-            min-width: 82px;
-            min-height: 44px;
-
-            padding: 10px;
-
-            border: 1px solid var(--kalxa-border);
-            border-radius: 12px;
-
-            background: var(--kalxa-card);
-
-            color: var(--kalxa-text);
-
-            text-decoration: none;
-
-            font-size: 11px;
-            font-weight: 900;
+            margin-top: 12px;
         }
 
-        .mobile-business-action.primary {
+        .listing-gallery-dot {
+            width: 6px;
+            height: 6px;
+            padding: 0;
+            border: none;
+            border-radius: 50%;
+            background: rgba(20, 20, 19, 0.2);
+            cursor: pointer;
+            transition: width 0.25s ease, background-color 0.25s ease, border-radius 0.25s ease;
+        }
+
+        .listing-gallery-dot.active {
+            width: 20px;
+            border-radius: 999px;
+            background: var(--kalxa-gold);
+        }
+
+        .listing-gallery-dots[hidden] {
+            display: none;
+        }
+
+        .listing-gallery-hint {
+            margin: 6px 0 0;
+            text-align: center;
+            color: var(--kalxa-muted);
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+        }
+
+        .listing-gallery-hint[hidden] {
+            display: none;
+        }
+
+        /* =========================================
+           MAIN EDITORIAL CARD
+        ========================================= */
+        .listing-detail-main {
+            background: var(--kalxa-card);
+            border: 1px solid var(--kalxa-border);
+            border-radius: 26px;
+            padding: 28px 26px;
+            box-shadow: var(--kalxa-shadow-card);
+        }
+
+        .listing-meta-strip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .listing-badge-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .featured,
+        .verified-business-badge,
+        .local-business-badge,
+        .listing-detail-category-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 11px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .featured {
+            background: var(--kalxa-gold-soft);
+            color: var(--kalxa-gold);
+            border: 1px solid var(--kalxa-gold-border);
+        }
+
+        .verified-business-badge {
+            background: var(--kalxa-verified-soft);
+            color: var(--kalxa-verified);
+            border: 1px solid rgba(31, 122, 76, 0.22);
+        }
+
+        .local-business-badge,
+        .listing-detail-category-badge {
+            background: var(--kalxa-surface);
+            border: 1px solid var(--kalxa-border);
+            color: var(--kalxa-ink-secondary);
+        }
+
+        .listing-view-count {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin: 0;
+            padding: 5px 11px;
+            border: 1px solid var(--kalxa-border);
+            border-radius: 999px;
+            background: var(--kalxa-surface);
+            color: var(--kalxa-muted);
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .listing-view-count-number {
+            color: var(--kalxa-ink);
+            font-weight: 700;
+        }
+
+        .listing-detail-main h1 {
+            margin: 0 0 8px;
+            color: var(--kalxa-ink);
+            font-size: clamp(26px, 5vw, 34px);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1.15;
+        }
+
+        /* =========================================
+           BUSINESS IDENTITY BYLINE
+        ========================================= */
+        .business-identity {
+            margin: 14px 0 22px;
+            padding: 14px 16px;
+            border: 1px solid var(--kalxa-border);
+            border-radius: 16px;
+            background: var(--kalxa-surface);
+        }
+
+        .business-identity-label {
+            margin-bottom: 3px;
+            color: var(--kalxa-muted);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.09em;
+            text-transform: uppercase;
+        }
+
+        .business-identity-name {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--kalxa-ink);
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .business-verified-mark {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 17px;
+            height: 17px;
+            border-radius: 50%;
+            background: var(--kalxa-verified-soft);
+            color: var(--kalxa-verified);
+        }
+
+        .business-identity-location {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 6px;
+            color: var(--kalxa-muted);
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        /* =========================================
+           DESCRIPTION BLOCK
+        ========================================= */
+        .listing-detail-description {
+            margin: 0 0 22px;
+            color: var(--kalxa-ink-secondary);
+            font-size: 14.5px;
+            font-weight: 400;
+            line-height: 1.72;
+            white-space: pre-line;
+            background: var(--kalxa-surface);
+            padding: 18px 20px;
+            border-radius: 18px;
+            border: 1px solid var(--kalxa-border);
+        }
+
+        /* =========================================
+           CORE DETAILS GRID
+        ========================================= */
+        .listing-detail-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            gap: 12px;
+            margin: 0 0 22px;
+        }
+
+        .listing-detail-info-grid > div {
+            padding: 15px 16px;
+            border-radius: 16px;
+            background: var(--kalxa-surface);
+            border: 1px solid var(--kalxa-border);
+        }
+
+        .listing-detail-info-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 6px;
+            color: var(--kalxa-muted);
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.09em;
+        }
+
+        .listing-detail-info-grid strong {
+            display: block;
+            color: var(--kalxa-ink);
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            line-height: 1.4;
+        }
+
+        /* =========================================
+           SPECIAL OFFER
+        ========================================= */
+        .listing-special-offer {
+            position: relative;
+            overflow: hidden;
+            margin: 0 0 22px;
+            padding: 16px 18px 16px 22px;
+            border: 1px solid var(--kalxa-gold-border);
+            border-radius: 18px;
+            background: var(--kalxa-gold-soft);
+        }
+
+        .listing-special-offer::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--kalxa-gold);
+        }
+
+        .listing-special-offer-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 5px;
+            color: var(--kalxa-gold);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .listing-special-offer-text {
+            margin: 0;
+            color: var(--kalxa-ink);
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.6;
+            white-space: pre-line;
+        }
+
+        /* =========================================
+           BUSINESS INFORMATION
+        ========================================= */
+        .business-information {
+            margin-top: 26px;
+            padding-top: 24px;
+            border-top: 1px solid var(--kalxa-border);
+        }
+
+        .business-information-header {
+            margin-bottom: 14px;
+        }
+
+        .business-information-eyebrow {
+            margin: 0 0 4px;
+            color: var(--kalxa-muted);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.11em;
+            text-transform: uppercase;
+        }
+
+        .business-information-title {
+            margin: 0;
+            color: var(--kalxa-ink);
+            font-size: 19px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .business-information-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .business-info-card {
+            padding: 18px;
+            border: 1px solid var(--kalxa-border);
+            border-radius: 18px;
+            background: var(--kalxa-surface);
+        }
+
+        .business-info-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 8px;
+            color: var(--kalxa-gold);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.09em;
+            text-transform: uppercase;
+        }
+
+        .business-info-value {
+            margin: 0;
+            color: var(--kalxa-ink-secondary);
+            font-size: 14px;
+            font-weight: 400;
+            line-height: 1.68;
+            white-space: pre-line;
+        }
+
+        /* =========================================
+           CONTACT & PRIMARY ACTION HIERARCHY
+        ========================================= */
+        .listing-detail-contact {
+            margin-top: 26px;
+            padding-top: 24px;
+            border-top: 1px solid var(--kalxa-border);
+        }
+
+        .listing-contact-eyebrow {
+            margin: 0 0 4px;
+            color: var(--kalxa-muted);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.11em;
+            text-transform: uppercase;
+        }
+
+        .listing-detail-contact h2 {
+            margin: 0 0 6px;
+            color: var(--kalxa-ink);
+            font-size: 19px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .listing-action-intro {
+            margin: 0 0 16px;
+            color: var(--kalxa-muted);
+            font-size: 13px;
+            line-height: 1.55;
+        }
+
+        .listing-public-phone {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0 0 14px;
+            padding: 13px 16px;
+            border: 1px solid var(--kalxa-border);
+            border-radius: 14px;
+            background: var(--kalxa-surface);
+            color: var(--kalxa-muted);
+            font-size: 13.5px;
+            font-weight: 600;
+        }
+
+        .listing-public-phone a {
+            color: var(--kalxa-ink);
+            font-weight: 700;
+            text-decoration: none;
+            letter-spacing: 0.01em;
+            word-break: break-word;
+        }
+
+        .listing-public-phone a:hover {
+            color: var(--kalxa-gold);
+        }
+
+        .listing-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .listing-action-button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 46px;
+            padding: 12px 16px;
+            border-radius: 14px;
+            background: var(--kalxa-surface);
+            border: 1px solid var(--kalxa-border-strong);
+            color: var(--kalxa-ink);
+            font-size: 12.5px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            text-decoration: none;
+            transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease, opacity 0.2s ease;
+        }
+
+        .listing-action-button:hover {
+            border-color: var(--kalxa-gold-border);
+            background: var(--kalxa-card);
+        }
+
+        .listing-action-button:active {
+            transform: scale(0.985);
+        }
+
+        .whatsapp-button {
+            grid-column: 1 / -1;
+            background: var(--kalxa-ink);
+            color: #ffffff;
+            border-color: var(--kalxa-ink);
+            min-height: 50px;
+            font-size: 13px;
+        }
+
+        .whatsapp-button:hover {
+            background: #242422;
+            border-color: #242422;
+            color: #ffffff;
+            opacity: 0.97;
+        }
+
+        .call-button {
+            background: var(--kalxa-card);
+            color: var(--kalxa-ink);
+        }
+
+        .directions-button {
+            background: var(--kalxa-card);
+            color: var(--kalxa-ink);
+        }
+
+        /* =========================================
+           SHARE FEEDBACK & SUBTLE ACTION
+        ========================================= */
+        .listing-share-section {
+            margin-top: 14px;
+        }
+
+        .listing-share-feedback {
+            min-height: 16px;
+            margin-top: 8px;
+            text-align: center;
+            color: var(--kalxa-gold);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* =========================================
+           CLAIM LISTING
+        ========================================= */
+        .claim-listing-box {
+            margin-top: 26px;
+            padding: 20px;
+            background: var(--kalxa-surface);
+            border: 1px dashed var(--kalxa-border-strong);
+            border-radius: 20px;
+        }
+
+        .claim-listing-label {
+            margin-bottom: 5px;
+            color: var(--kalxa-ink);
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .claim-listing-text {
+            margin: 0 0 14px;
+            color: var(--kalxa-muted);
+            font-size: 12.5px;
+            line-height: 1.55;
+        }
+
+        .claim-listing-button {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            width: 100%;
+            padding: 13px 16px;
             background: var(--kalxa-gold);
             color: #ffffff;
-            border-color: var(--kalxa-gold);
+            border-radius: 13px;
+            text-decoration: none;
+            font-size: 12.5px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            transition: opacity 0.2s ease, transform 0.15s ease;
         }
-    }
 
-</style>
+        .claim-listing-button:hover {
+            opacity: 0.92;
+        }
 
-</head><body class="lac-public-body"><div class="lac-page"><!-- =========================================
-     HEADER
-========================================= -->
+        .claim-listing-arrow {
+            display: inline-flex;
+            align-items: center;
+            flex-shrink: 0;
+        }
 
-<header class="access-header">
+        .claim-listing-box.pending {
+            border-style: solid;
+            background: var(--kalxa-card);
+        }
 
-    <div class="public-brand-wrap">
+        .claim-pending-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            margin-top: 2px;
+            padding: 6px 12px;
+            border: 1px solid var(--kalxa-border);
+            border-radius: 999px;
+            background: var(--kalxa-surface);
+            color: var(--kalxa-muted);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
 
-        <div class="lac-brand">
-            Kalxa
-        </div>
+        .claim-pending-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--kalxa-gold);
+        }
 
-        <div class="lac-tagline">
-            DISCOVER YOUR LOCAL CULTURE.
-        </div>
+        /* =========================================
+           FULLSCREEN IMAGE MODAL
+        ========================================= */
+        .image-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(12, 12, 11, 0.96);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
 
-    </div>
+        .image-modal.show {
+            display: flex;
+        }
 
-</header>
+        .image-modal-content {
+            max-width: 100%;
+            max-height: 85vh;
+            border-radius: 14px;
+            object-fit: contain;
+            user-select: none;
+            -webkit-user-drag: none;
+        }
 
+        .image-modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
 
-<main class="listing-detail-container">
+        .image-modal-close:hover {
+            background: rgba(255, 255, 255, 0.22);
+        }
 
+        .image-modal-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
 
-    <!-- BACK BUTTON -->
+        .image-modal-arrow:hover {
+            background: rgba(255, 255, 255, 0.24);
+        }
 
-    <a href="javascript:history.back()"
-       class="listing-detail-back">
+        .image-modal-prev {
+            left: 14px;
+        }
 
-        ← Back to listings
+        .image-modal-next {
+            right: 14px;
+        }
 
-    </a>
+        .image-modal-arrow[hidden] {
+            display: none;
+        }
 
+        .image-modal-counter {
+            position: absolute;
+            bottom: 22px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+        }
 
-    <!-- LOCAL CONTEXT -->
+        /* =========================================
+           MOBILE STICKY QUICK ACTION BAR
+        ========================================= */
+        .mobile-business-actions {
+            display: none;
+        }
 
-    <div class="listing-local-context">
+        @media (max-width: 600px) {
+            .listing-detail-main {
+                padding: 22px 18px;
+                border-radius: 22px;
+            }
 
-        {% if item.can_use_business_features() %}
+            .listing-gallery-slide {
+                height: 276px;
+            }
 
-        <div class="listing-local-label">
-            LOCAL BUSINESS
-        </div>
+            .listing-gallery-arrow {
+                display: none;
+            }
 
-        {% endif %}
+            .mobile-business-actions {
+                position: fixed;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                z-index: 80;
+                display: flex;
+                gap: 8px;
+                padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+                overflow-x: auto;
+                border-top: 1px solid var(--kalxa-border);
+                background: rgba(247, 246, 242, 0.86);
+                backdrop-filter: blur(16px);
+                -webkit-backdrop-filter: blur(16px);
+                box-shadow: 0 -8px 24px rgba(20, 20, 19, 0.06);
+            }
 
-    </div>
+            .mobile-business-action {
+                flex: 1 0 auto;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 6px;
+                min-width: 84px;
+                min-height: 44px;
+                padding: 10px 12px;
+                border: 1px solid var(--kalxa-border-strong);
+                border-radius: 13px;
+                background: var(--kalxa-card);
+                color: var(--kalxa-ink);
+                text-decoration: none;
+                font-size: 12px;
+                font-weight: 700;
+                letter-spacing: -0.01em;
+            }
 
+            .mobile-business-action.primary {
+                background: var(--kalxa-ink);
+                color: #ffffff;
+                border-color: var(--kalxa-ink);
+            }
+        }
+    </style>
+</head>
+<body class="lac-public-body">
+<div class="lac-page">
 
     <!-- =========================================
-         IMAGE GALLERY
-
-         Supports:
-         - item.images
-         - image_url
-         - image_url_2
-         - image_url_3
+         HEADER
     ========================================= -->
-
-    {% set gallery_urls = [] %}
-
-
-    {% if item.images %}
-
-        {% for image in item.images[:3] %}
-
-            {% if image.image_url %}
-
-                {% set ignored = gallery_urls.append(image.image_url) %}
-
-            {% endif %}
-
-        {% endfor %}
-
-    {% endif %}
-
-
-    {% if not gallery_urls %}
-
-        {% if item.image_url %}
-
-            {% set ignored = gallery_urls.append(item.image_url) %}
-
-        {% endif %}
-
-        {% if item.image_url_2 %}
-
-            {% set ignored = gallery_urls.append(item.image_url_2) %}
-
-        {% endif %}
-
-        {% if item.image_url_3 %}
-
-            {% set ignored = gallery_urls.append(item.image_url_3) %}
-
-        {% endif %}
-
-    {% endif %}
-
-
-    {% if gallery_urls %}
-
-    <section class="listing-detail-gallery"
-             id="listing-gallery"
-             aria-label="Listing photos">
-
-
-        <!-- IMAGE TRACK -->
-
-        <div class="listing-gallery-track"
-             id="listing-gallery-track">
-
-
-            {% for image_url in gallery_urls[:3] %}
-
-            <button
-                type="button"
-                class="listing-gallery-slide"
-
-                data-image-url="{{ image_url }}"
-                data-image-alt="{{ item.title }}"
-
-                data-image-index="{{ loop.index0 }}"
-
-                aria-label="View image {{ loop.index }} of {{ gallery_urls[:3]|length }}"
-
-                onclick="openImageModalFromButton(this)"
-            >
-
-                <img
-                    src="{{ image_url }}"
-                    alt="{{ item.title }} - Image {{ loop.index }}"
-                    loading="{% if loop.first %}eager{% else %}lazy{% endif %}"
-                >
-
-            </button>
-
-            {% endfor %}
-
-
+    <header class="access-header">
+        <div class="public-brand-wrap">
+            <div class="lac-brand">Kalxa</div>
+            <div class="lac-tagline">DISCOVER YOUR LOCAL CULTURE.</div>
         </div>
-
-
-        <!-- PREVIOUS BUTTON -->
-
-        <button
-            type="button"
-            class="listing-gallery-arrow listing-gallery-prev"
-
-            id="gallery-prev"
-
-            aria-label="Previous image"
-
-            onclick="moveGallery(-1)"
-        >
-            ‹
-        </button>
-
-
-        <!-- NEXT BUTTON -->
-
-        <button
-            type="button"
-            class="listing-gallery-arrow listing-gallery-next"
-
-            id="gallery-next"
-
-            aria-label="Next image"
-
-            onclick="moveGallery(1)"
-        >
-            ›
-        </button>
-
-
-        <!-- IMAGE COUNTER -->
-
-        <div class="listing-gallery-counter"
-             id="gallery-counter">
-
-            1 / {{ gallery_urls[:3]|length }}
-
-        </div>
-
-
-        <!-- IMAGE INDICATORS -->
-
-        <div class="listing-gallery-dots"
-             id="gallery-dots">
-
-            {% for image_url in gallery_urls[:3] %}
-
-            <button
-                type="button"
-
-                class="listing-gallery-dot {% if loop.first %}active{% endif %}"
-
-                aria-label="Go to image {{ loop.index }}"
-
-                onclick="goToGalleryImage({{ loop.index0 }})"
-            ></button>
-
-            {% endfor %}
-
-        </div>
-
-
-        <!-- SWIPE HINT -->
-
-        <p class="listing-gallery-hint"
-           id="gallery-hint">
-
-            ← Click to View→
-
-        </p>
-
-
-    </section>
-
-    {% endif %}
-
-
-
-    <!-- =========================================
-         MAIN LISTING ARTICLE
-    ========================================= -->
-
-    <article class="listing-detail-main">
-
-
-        <!-- BADGES -->
-
-        <div class="listing-badge-row">
-
-
-            {% if item.featured %}
-
-            <span class="featured">
-                ⭐ FEATURED
-            </span>
-
-            {% endif %}
-
-
-            {% if item.can_use_business_features() and item.is_verified %}
-
-            <span class="verified-business-badge">
-                ✓ VERIFIED
-            </span>
-
-            {% endif %}
-
-
-            {% if item.can_use_business_features() %}
-
-            <span class="local-business-badge">
-                📍 LOCAL
-            </span>
-
-            {% endif %}
-
-
-            <span class="listing-detail-category-badge">
-
-                {% if category %}
-
-                    {% if category.icon %}
-                        {{ category.icon }}
-                    {% endif %}
-
-                    {{ category.name }}
-
-                {% else %}
-
-                    {{ item.category | replace("_", " ") | title }}
-
-                {% endif %}
-
-            </span>
-
-
-        </div>
-
-
-        <!-- TITLE -->
-
-        <h1>
-            {{ item.title }}
-        </h1>
-
-
-        <!-- LISTING VIEW COUNT -->
-
-        <div class="listing-view-count"
-             aria-label="{{ views_count or 0 }} listing views">
-
-            <span class="listing-view-count-icon"
-                  aria-hidden="true">
-                👁
-            </span>
-
-            <span class="listing-view-count-number">
-                {{ "{:,}".format(views_count or 0) }}
-            </span>
-
-            <span>
-                views
-            </span>
-
-        </div>
-
-
-        <!-- BUSINESS IDENTITY -->
-
-        {% if item.business_name %}
-
-        <div class="business-identity">
-
-            <div class="business-identity-label">
-                Listed by
-            </div>
-
-            <div class="business-identity-name">
-
-                {{ item.business_name }}
-
-                {% if item.can_use_business_features() and item.is_verified %}
-
-                <span title="Verified by Kalxa"
-                      aria-label="Verified by Kalxa">
-                    ✓
-                </span>
-
-                {% endif %}
-
-            </div>
-
-
-            {% if item.venue %}
-
-            <div class="business-identity-location">
-                📍 {{ item.venue }}
-            </div>
-
-            {% endif %}
-
-        </div>
-
-        {% endif %}
-
-
-        <!-- DESCRIPTION -->
-
-        {% if item.description %}
-
-        <p class="listing-detail-description">
-            {{ item.description }}
-        </p>
-
-        {% endif %}
-
-
-
-        <!-- =====================================
-             CORE DETAILS GRID
-        ====================================== -->
-
-        <div class="listing-detail-info-grid">
-
-
-            {% if item.venue %}
-
-            <div>
-
-                <span>
-                    📍 Location
-                </span>
-
-                <strong>
-                    {{ item.venue }}
-                </strong>
-
-            </div>
-
-            {% endif %}
-
-
-            {% if item.price %}
-
-            <div>
-
-                <span>
-
-                    {% if category and category.slug == "property" %}
-
-                        🏠 Rent
-
-                    {% elif category and category.slug in [
-                        "events",
-                        "upcoming-event-🥹🔥"
-                    ] %}
-
-                        🎟️ Entry
-
-                    {% else %}
-
-                        💰 Price / Deal
-
-                    {% endif %}
-
-                </span>
-
-                <strong>
-                    {{ item.price }}
-                </strong>
-
-            </div>
-
-            {% endif %}
-
-
-            {% if item.can_use_business_features() and item.opening_hours %}
-
-            <div>
-
-                <span>
-                    🕒 Opening Hours
-                </span>
-
-                <strong>
-                    {{ item.opening_hours }}
-                </strong>
-
-            </div>
-
-            {% endif %}
-
-
-
-            <!-- DATES -->
-
-            {% if category and category.slug in [
-                "events",
-                "upcoming-event-🥹🔥"
-            ] %}
-
-
-                {% if item.event_date %}
-
-                <div>
-
-                    <span>
-                        📅 Event Date
-                    </span>
-
-                    <strong>
-                        {{ item.event_date.strftime("%d %b %Y") }}
-                    </strong>
-
-                </div>
-
-                {% endif %}
-
-
-                {% if item.event_end_date %}
-
-                <div>
-
-                    <span>
-                        🕒 Ends
-                    </span>
-
-                    <strong>
-                        {{ item.event_end_date.strftime("%d %b %Y") }}
-                    </strong>
-
-                </div>
-
-                {% endif %}
-
-
-            {% else %}
-
-
-                {% if item.start_date %}
-
-                <div>
-
-                    <span>
-                        📅 Starts
-                    </span>
-
-                    <strong>
-                        {{ item.start_date.strftime("%d %b %Y") }}
-                    </strong>
-
-                </div>
-
-                {% endif %}
-
-
-                {% if item.end_date %}
-
-                <div>
-
-                    <span>
-                        ⏳ Available Until
-                    </span>
-
-                    <strong>
-                        {{ item.end_date.strftime("%d %b %Y") }}
-                    </strong>
-
-                </div>
-
-                {% endif %}
-
-
-            {% endif %}
-
-
-        </div>
-
-
-
-        <!-- =====================================
-             SPECIAL OFFER
-        ====================================== -->
-
-        {% if item.can_use_business_features() and item.special_offer %}
-
-        <div class="listing-special-offer">
-
-            <div class="listing-special-offer-label">
-                🔥 CURRENT OFFER
-            </div>
-
-            <p class="listing-special-offer-text">
-                {{ item.special_offer }}
-            </p>
-
-        </div>
-
-        {% endif %}
-
-
-
-        <!-- =====================================
-             BUSINESS INFORMATION
-        ====================================== -->
-
-        {% if item.can_use_business_features() and item.menu_highlights %}
-
-        <section class="business-information">
-
-            <div class="business-information-header">
-
-                <p class="business-information-eyebrow">
-                    BUSINESS DETAILS
-                </p>
-
-                <h2 class="business-information-title">
-                    What you should know
-                </h2>
-
-            </div>
-
-
-            <div class="business-information-grid">
-
-                <div class="business-info-card full">
-
-                    <span class="business-info-label">
-
-                        {% if category and category.slug in [
-                            "food",
-                            "foods",
-                            "check-out-our-specials"
-                        ] %}
-
-                            🍽️ Menu Highlights
-
-                        {% elif category and category.slug == "services" %}
-
-                            🛠️ Services
-
-                        {% elif category and category.slug == "property" %}
-
-                            🏠 Highlights
-
-                        {% elif category and category.slug == "beauty-salon" %}
-
-                            ✂️ Services
-
-                        {% else %}
-
-                            ✦ Highlights
-
-                        {% endif %}
-
-                    </span>
-
-                    <p class="business-info-value">
-                        {{ item.menu_highlights }}
-                    </p>
-
-                </div>
-
-            </div>
-
-        </section>
-
-        {% endif %}
-
-
-
-        <!-- =====================================
-             CONTACT + ACTIONS
-        ====================================== -->
-
-        {% if item.contact or item.whatsapp_number or item.directions_url or item.venue or item.ticket_url %}
-
-        <section class="listing-detail-contact">
-
-            <p class="listing-contact-eyebrow">
-                INTERESTED?
-            </p>
-
-            <h2>
-                Connect directly
-            </h2>
-
-            <p class="listing-action-intro">
-
-                {% if item.ticket_url %}
-
-                    Contact, visit or get tickets directly.
-
-                {% else %}
-
-                    Contact directly or get directions.
-
-                {% endif %}
-
-            </p>
-
-
-            <!-- PUBLIC PHONE NUMBER -->
-
-            {% if item.contact %}
-
-            <div class="listing-public-phone">
-
-                <span>
-                    📞
-                </span>
-
-                <a
-                    href="{{ item.contact|phone_link }}"
-                    data-lac-event="call_click"
-                >
-                    {{ item.contact }}
-                </a>
-
-            </div>
-
-            {% elif item.whatsapp_number %}
-
-            <div class="listing-public-phone">
-
-                <span>
-                    💬
-                </span>
-
-                <a
-                    href="{{ item.whatsapp_number|whatsapp_link }}"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-lac-event="whatsapp_click"
-                >
-                    {{ item.whatsapp_number }}
-                </a>
-
-            </div>
-
-            {% endif %}
-
-
-            <div class="listing-actions">
-
-
-                <!-- CALL -->
-
-                {% if item.contact %}
-
-                <a
-                    href="{{ item.contact|phone_link }}"
-                    class="listing-action-button call-button"
-                    data-lac-event="call_click"
-                >
-                    📞 Call
-                </a>
-
-                {% endif %}
-
-
-                <!-- WHATSAPP -->
-
-                {% if item.whatsapp_number or item.contact %}
-
-                <a
-                    href="{{
-                        (
-                            item.whatsapp_number
-                            if item.whatsapp_number
-                            else item.contact
-                        ) | whatsapp_link
-                    }}"
-                    class="listing-action-button whatsapp-button"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-lac-event="whatsapp_click"
-                >
-                    💬 WhatsApp
-                </a>
-
-                {% endif %}
-
-
-                <!-- DIRECTIONS -->
-
-                {% if item.directions_url %}
-
-                <a
-                    href="{{ item.directions_url }}"
-                    class="listing-action-button directions-button"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-lac-event="directions_click"
-                >
-                    📍 Directions
-                </a>
-
-
-                {% elif item.venue %}
-
-                <a
-                    href="https://www.google.com/maps/search/?api=1&query={{ (item.venue ~ ', ' ~ zone.name)|urlencode }}"
-                    class="listing-action-button directions-button"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-lac-event="directions_click"
-                >
-                    📍 Directions
-                </a>
-
-                {% endif %}
-
-
-            </div>
-
-        </section>
-
-        {% endif %}
-
-
-
-        <!-- =====================================
-             SHARE
-        ====================================== -->
-
-        <section class="listing-share-section">
-
-            <button
-                type="button"
-                id="share-listing"
-                class="listing-share-button"
-                data-lac-event="share_click"
-                onclick="shareListing()"
-            >
-                ↗ Share Listing
-            </button>
-
-            <div id="share-feedback"
-                 class="listing-share-feedback">
-            </div>
-
-        </section>
-
-
-
-        <!-- =====================================
-             CLAIM LISTING
-        ====================================== -->
-
-        {% if item.can_be_claimed() and not item.has_pending_claim() %}
-
-        <section class="claim-listing-box">
-
-            <div class="claim-listing-label">
-                Is this your business?
-            </div>
-
-            <p class="claim-listing-text">
-                Claim this listing to manage your
-                business information and create a richer
-                presence on Kalxa.
-            </p>
-
-            <a
-                href="{{ url_for('claim_listing', item_id=item.id) }}"
-                class="claim-listing-button"
-            >
-
-                <span>
-                    Claim this listing
-                </span>
-
-                <span class="claim-listing-arrow">
-                    →
-                </span>
-
+    </header>
+
+    <main class="listing-detail-container">
+
+        <!-- TOP BAR: BACK & SHARE -->
+        <div class="listing-topbar">
+            <a href="javascript:history.back()" class="listing-detail-back">
+                <svg class="kalxa-icon kalxa-icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M19 12H5"></path>
+                    <path d="m12 19-7-7 7-7"></path>
+                </svg>
+                <span>Back to listings</span>
             </a>
 
-        </section>
+            <button type="button"
+                    id="share-listing"
+                    class="listing-topbar-share"
+                    data-lac-event="share_click"
+                    onclick="shareListing()">
+                <svg class="kalxa-icon kalxa-icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+                    <polyline points="16 6 12 2 8 6"></polyline>
+                    <line x1="12" y1="2" x2="12" y2="15"></line>
+                </svg>
+                <span>Share</span>
+            </button>
+        </div>
 
-
-        {% elif item.can_be_claimed() and item.has_pending_claim() %}
-
-        <section class="claim-listing-box pending">
-
-            <div class="claim-listing-label">
-                ⏳ Ownership claim under review
+        <!-- LOCAL CONTEXT -->
+        {% if item.can_use_business_features() %}
+        <div class="listing-local-context">
+            <div class="listing-local-label">
+                <svg class="kalxa-icon kalxa-icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 22s7-6.2 7-12.2A7 7 0 0 0 5 9.8C5 15.8 12 22 12 22Z"></path>
+                    <circle cx="12" cy="9.5" r="2.5"></circle>
+                </svg>
+                <span>LOCAL BUSINESS</span>
             </div>
-
-            <p class="claim-listing-text">
-                A claim for this listing has already
-                been submitted and is currently being
-                reviewed by Kalxa.
-            </p>
-
-            <div class="claim-pending-status">
-                ● Pending review
-            </div>
-
-        </section>
-
+        </div>
         {% endif %}
 
+        <!-- =========================================
+             IMAGE GALLERY
+        ========================================= -->
+        {% set gallery_urls = [] %}
+        {% if item.images %}
+            {% for image in item.images[:3] %}
+                {% if image.image_url %}
+                    {% set ignored = gallery_urls.append(image.image_url) %}
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+        {% if not gallery_urls %}
+            {% if item.image_url %}
+                {% set ignored = gallery_urls.append(item.image_url) %}
+            {% endif %}
+            {% if item.image_url_2 %}
+                {% set ignored = gallery_urls.append(item.image_url_2) %}
+            {% endif %}
+            {% if item.image_url_3 %}
+                {% set ignored = gallery_urls.append(item.image_url_3) %}
+            {% endif %}
+        {% endif %}
 
-    </article>
+        {% if gallery_urls %}
+        <section class="listing-detail-gallery"
+                 id="listing-gallery"
+                 aria-label="Listing photos">
 
-</main>
+            <div class="listing-gallery-track" id="listing-gallery-track">
+                {% for image_url in gallery_urls[:3] %}
+                <button type="button"
+                        class="listing-gallery-slide"
+                        data-image-url="{{ image_url }}"
+                        data-image-alt="{{ item.title }}"
+                        data-image-index="{{ loop.index0 }}"
+                        aria-label="View image {{ loop.index }} of {{ gallery_urls[:3]|length }}"
+                        onclick="openImageModalFromButton(this)">
+                    <img src="{{ image_url }}"
+                         alt="{{ item.title }} - Image {{ loop.index }}"
+                         loading="{% if loop.first %}eager{% else %}lazy{% endif %}">
+                </button>
+                {% endfor %}
+            </div>
 
+            <button type="button"
+                    class="listing-gallery-arrow listing-gallery-prev"
+                    id="gallery-prev"
+                    aria-label="Previous image"
+                    onclick="moveGallery(-1)">
+                <svg class="kalxa-icon kalxa-icon-lg" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m15 18-6-6 6-6"></path>
+                </svg>
+            </button>
 
+            <button type="button"
+                    class="listing-gallery-arrow listing-gallery-next"
+                    id="gallery-next"
+                    aria-label="Next image"
+                    onclick="moveGallery(1)">
+                <svg class="kalxa-icon kalxa-icon-lg" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m9 18 6-6-6-6"></path>
+                </svg>
+            </button>
+
+            <div class="listing-gallery-counter" id="gallery-counter">
+                1 / {{ gallery_urls[:3]|length }}
+            </div>
+
+            <div class="listing-gallery-dots" id="gallery-dots">
+                {% for image_url in gallery_urls[:3] %}
+                <button type="button"
+                        class="listing-gallery-dot {% if loop.first %}active{% endif %}"
+                        aria-label="Go to image {{ loop.index }}"
+                        onclick="goToGalleryImage({{ loop.index0 }})"></button>
+                {% endfor %}
+            </div>
+
+            <p class="listing-gallery-hint" id="gallery-hint">
+                Swipe or tap photo to expand
+            </p>
+        </section>
+        {% endif %}
+
+        <!-- =========================================
+             MAIN LISTING ARTICLE
+        ========================================= -->
+        <article class="listing-detail-main">
+
+            <!-- BADGES & VIEW COUNT -->
+            <div class="listing-meta-strip">
+                <div class="listing-badge-row">
+                    {% if item.featured %}
+                    <span class="featured">
+                        <svg class="kalxa-icon kalxa-icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                        </svg>
+                        <span>FEATURED</span>
+                    </span>
+                    {% endif %}
+
+                    {% if item.can_use_business_features() and item.is_verified %}
+                    <span class="verified-business-badge">
+                        <svg class="kalxa-icon kalxa-icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M20 6 9 17l-5-5"></path>
+                        </svg>
+                        <span>VERIFIED</span>
+                    </span>
+                    {% endif %}
+
+                    {% if item.can_use_business_features() %}
+                    <span class="local-business-badge">
+                        <svg class="kalxa-icon kalxa-icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 22s7-6.2 7-12.2A7 7 0 0 0 5 9.8C5 15.8 12 22 12 22Z"></path>
+                            <circle cx="12" cy="9.5" r="2.5"></circle>
+                        </svg>
+                        <span>LOCAL</span>
+                    </span>
+                    {% endif %}
+
+                    <span class="listing-detail-category-badge">
+                        <svg class="kalxa-icon kalxa-icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M20.59 13.41 11 3.83V2H3v8h1.83l9.58 9.59a2 2 0 0 0 2.83 0l3.35-3.35a2 2 0 0 0 0-2.83Z"></path>
+                            <circle cx="7.5" cy="7.5" r="1.2"></circle>
+                        </svg>
+                        {% if category %}
+                            <span>{{ category.name }}</span>
+                        {% else %}
+                            <span>{{ item.category | replace("_", " ") | title }}</span>
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div class="listing-view-count" aria-label="{{ views_count or 0 }} listing views">
+                    <svg class="kalxa-icon kalxa-icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                    <span class="listing-view-count-number">{{ "{:,}".format(views_count or 0) }}</span>
+                    <span>views</span>
+                </div>
+            </div>
+
+            <!-- TITLE -->
+            <h1>{{ item.title }}</h1>
+
+            <!-- BUSINESS IDENTITY -->
+            {% if item.business_name %}
+            <div class="business-identity">
+                <div class="business-identity-label">Listed by</div>
+                <div class="business-identity-name">
+                    <span>{{ item.business_name }}</span>
+                    {% if item.can_use_business_features() and item.is_verified %}
+                    <span class="business-verified-mark"
+                          title="Verified by Kalxa"
+                          aria-label="Verified by Kalxa">
+                        <svg class="kalxa-icon kalxa-icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M20 6 9 17l-5-5"></path>
+                        </svg>
+                    </span>
+                    {% endif %}
+                </div>
+
+                {% if item.venue %}
+                <div class="business-identity-location">
+                    <svg class="kalxa-icon kalxa-icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 22s7-6.2 7-12.2A7 7 0 0 0 5 9.8C5 15.8 12 22 12 22Z"></path>
+                        <circle cx="12" cy="9.5" r="2.5"></circle>
+                    </svg>
+                    <span>{{ item.venue }}</span>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- DESCRIPTION -->
+            {% if item.description %}
+            <p class="listing-detail-description">{{ item.description }}</p>
+            {% endif %}
+
+            <!-- =====================================
+                 CORE DETAILS GRID
+            ====================================== -->
+            <div class="listing-detail-info-grid">
+                {% if item.venue %}
+                <div>
+                    <span class="listing-detail-info-label">
+                        <svg class="kalxa-icon kalxa-icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 22s7-6.2 7-12.2A7 7 0 0 0 5 9.8C5 15.8 12 22 12 22Z"></path>
+                            <circle cx="12" cy="9.5" r="2.5"></circle>
+                        </svg>
+                        <span>Location</span>
+                    </span>
+                    <strong>{{ item.venue }}</strong>
+                </div>
+                {% endif %}
+
+                {% if item.price %}
+                <div>
+                    <span class="listing-detail-info-label">
+                        <svg class="kalxa-icon kalxa-icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M20.59 13.41 11 3.83V2H3v8h1.83l9.58 9.59a2 2 0 0 0 2.83 0l3.35-3.35a2 2 0 0 0 0-2.83Z"></path>
+                            <circle cx="7.5" cy="7.5" r="1.2"></circle>
+                        </svg>
+                        <span>
+                            {% if category and category.slug == "property" %}
+                                Rent
+                            {% elif category and category.slug in ["events", "upcoming-event-🥹🔥"] %}
+                                Entry
+                            {% else %}
+                                Price / Deal
+                            {% endif %}
+                        </span>
+                    </span>
+                    <strong>{{ item.price }}</strong>
+                </div>
+                {% endif %}
+
+                {% if item.can_use_business_features() and item.opening_hours %}
+                <div>
+                    <span class="listing-detail-info-label">
+                        <svg class="kalxa-icon kalxa-icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9"></circle>
+                            <polyline points="12 7 12 12 15.5 14"></polyline>
+                        </svg>
+                        <span>Opening Hours</span>
+                    </span>
+                    <strong>{{ item.opening_hours }}</strong>
+                </div>
+                {% endif %}
+
+                <!-- DATES -->
+                {% if category and category.slug in ["events", "upcoming-event-🥹🔥"] %}
+                    {% if item.event_date %}
+                    <div>
+                        <span class="listing-detail-info-label">
+                            <svg class="kalxa-icon kalxa-icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                                <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                            </svg>
+                            <span>Event Date</span>
+                        </span>
+                        <strong>{{ item.event_date.strftime("%d %b %Y") }}</strong>
+                    </div>
+                    {% endif %}
+
+                    {% if item.event_end_date %}
+                    <div>
+                        <span class="listing-detail-info-label">
+                            <svg class="kalxa-icon kalxa-icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9"></circle>
+                                <polyline points="12 7 12 12 15.5 14"></polyline>
+                            </svg>
+                            <span>Ends</span>
+                        </span>
+                        <strong>{{ item.event_end_date.strftime("%d %b %Y") }}</strong>
+                    </div>
+                    {% endif %}
+                {% else %}
+                    {% if item.start_date %}
+                    <div>
+                        <span class="listing-detail-info-label">
+                            <svg class="kalxa-icon kalxa-icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                                <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                            </svg>
+                            <span>Starts</span>
+                        </span>
+                        <strong>{{ item.start_date.strftime("%d %b %Y") }}</strong>
+                    </div>
+                    {% endif %}
+
+                    {% if item.end_date %}
+                    <div>
+                        <span class="listing-detail-info-label">
+                            <svg class="kalxa-icon kalxa-icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9"></circle>
+                                <polyline points="12 7 12 12 15.5 14"></polyline>
+                            </svg>
+                            <span>Available Until</span>
+                        </span>
+                        <strong>{{ item.end_date.strftime("%d %b %Y") }}</strong>
+                    </div>
+                    {% endif %}
+                {% endif %}
+            </div>
+
+            <!-- =====================================
+                 SPECIAL OFFER
+            ====================================== -->
+            {% if item.can_use_business_features() and item.special_offer %}
+            <div class="listing-special-offer">
+                <div class="listing-special-offer-label">
+                    <svg class="kalxa-icon kalxa-icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"></path>
+                    </svg>
+                    <span>CURRENT OFFER</span>
+                </div>
+                <p class="listing-special-offer-text">{{ item.special_offer }}</p>
+            </div>
+            {% endif %}
+
+            <!-- =====================================
+                 BUSINESS INFORMATION
+            ====================================== -->
+            {% if item.can_use_business_features() and item.menu_highlights %}
+            <section class="business-information">
+                <div class="business-information-header">
+                    <p class="business-information-eyebrow">BUSINESS DETAILS</p>
+                    <h2 class="business-information-title">What you should know</h2>
+                </div>
+
+                <div class="business-information-grid">
+                    <div class="business-info-card full">
+                        <span class="business-info-label">
+                            <svg class="kalxa-icon kalxa-icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"></path>
+                            </svg>
+                            <span>
+                                {% if category and category.slug in ["food", "foods", "check-out-our-specials"] %}
+                                    Menu Highlights
+                                {% elif category and category.slug == "services" %}
+                                    Services
+                                {% elif category and category.slug == "property" %}
+                                    Highlights
+                                {% elif category and category.slug == "beauty-salon" %}
+                                    Services
+                                {% else %}
+                                    Highlights
+                                {% endif %}
+                            </span>
+                        </span>
+                        <p class="business-info-value">{{ item.menu_highlights }}</p>
+                    </div>
+                </div>
+            </section>
+            {% endif %}
+
+            <!-- =====================================
+                 CONTACT + ACTIONS
+            ====================================== -->
+            {% if item.contact or item.whatsapp_number or item.directions_url or item.venue or item.ticket_url %}
+            <section class="listing-detail-contact">
+                <p class="listing-contact-eyebrow">INTERESTED?</p>
+                <h2>Connect directly</h2>
+                <p class="listing-action-intro">
+                    {% if item.ticket_url %}
+                        Contact, visit or get tickets directly.
+                    {% else %}
+                        Contact directly or get directions.
+                    {% endif %}
+                </p>
+
+                {% if item.contact %}
+                <div class="listing-public-phone">
+                    <svg class="kalxa-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92Z"></path>
+                    </svg>
+                    <a href="{{ item.contact|phone_link }}" data-lac-event="call_click">{{ item.contact }}</a>
+                </div>
+                {% elif item.whatsapp_number %}
+                <div class="listing-public-phone">
+                    <svg class="kalxa-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"></path>
+                    </svg>
+                    <a href="{{ item.whatsapp_number|whatsapp_link }}"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       data-lac-event="whatsapp_click">{{ item.whatsapp_number }}</a>
+                </div>
+                {% endif %}
+
+                <div class="listing-actions">
+                    <!-- WHATSAPP (PRIMARY) -->
+                    {% if item.whatsapp_number or item.contact %}
+                    <a href="{{ (item.whatsapp_number if item.whatsapp_number else item.contact) | whatsapp_link }}"
+                       class="listing-action-button whatsapp-button"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       data-lac-event="whatsapp_click">
+                        <svg class="kalxa-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"></path>
+                        </svg>
+                        <span>WhatsApp</span>
+                    </a>
+                    {% endif %}
+
+                    <!-- CALL (SECONDARY) -->
+                    {% if item.contact %}
+                    <a href="{{ item.contact|phone_link }}"
+                       class="listing-action-button call-button"
+                       data-lac-event="call_click">
+                        <svg class="kalxa-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92Z"></path>
+                        </svg>
+                        <span>Call</span>
+                    </a>
+                    {% endif %}
+
+                    <!-- DIRECTIONS (SECONDARY) -->
+                    {% if item.directions_url %}
+                    <a href="{{ item.directions_url }}"
+                       class="listing-action-button directions-button"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       data-lac-event="directions_click">
+                        <svg class="kalxa-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 22s7-6.2 7-12.2A7 7 0 0 0 5 9.8C5 15.8 12 22 12 22Z"></path>
+                            <circle cx="12" cy="9.5" r="2.5"></circle>
+                        </svg>
+                        <span>Directions</span>
+                    </a>
+                    {% elif item.venue %}
+                    <a href="https://www.google.com/maps/search/?api=1&query={{ (item.venue ~ ', ' ~ zone.name)|urlencode }}"
+                       class="listing-action-button directions-button"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       data-lac-event="directions_click">
+                        <svg class="kalxa-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 22s7-6.2 7-12.2A7 7 0 0 0 5 9.8C5 15.8 12 22 12 22Z"></path>
+                            <circle cx="12" cy="9.5" r="2.5"></circle>
+                        </svg>
+                        <span>Directions</span>
+                    </a>
+                    {% endif %}
+                </div>
+
+                <div class="listing-share-section">
+                    <div id="share-feedback" class="listing-share-feedback" role="status" aria-live="polite"></div>
+                </div>
+            </section>
+            {% endif %}
+
+            <!-- =====================================
+                 CLAIM LISTING
+            ====================================== -->
+            {% if item.can_be_claimed() and not item.has_pending_claim() %}
+            <section class="claim-listing-box">
+                <div class="claim-listing-label">Is this your business?</div>
+                <p class="claim-listing-text">
+                    Claim this listing to manage your business information and create a richer presence on Kalxa.
+                </p>
+                <a href="{{ url_for('claim_listing', item_id=item.id) }}" class="claim-listing-button">
+                    <span>Claim this listing</span>
+                    <span class="claim-listing-arrow">
+                        <svg class="kalxa-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M5 12h14"></path>
+                            <path d="m12 5 7 7-7 7"></path>
+                        </svg>
+                    </span>
+                </a>
+            </section>
+            {% elif item.can_be_claimed() and item.has_pending_claim() %}
+            <section class="claim-listing-box pending">
+                <div class="claim-listing-label">Ownership claim under review</div>
+                <p class="claim-listing-text">
+                    A claim for this listing has already been submitted and is currently being reviewed by Kalxa.
+                </p>
+                <div class="claim-pending-status">
+                    <span class="claim-pending-dot" aria-hidden="true"></span>
+                    <span>Pending review</span>
+                </div>
+            </section>
+            {% endif %}
+
+        </article>
+    </main>
+
+    <!-- =========================================
+         FOOTER
+    ========================================= -->
+    <footer class="public-footer">
+        <div class="footer-brand">Kalxa</div>
+        <div class="footer-tagline">POWERED BY Kalxa</div>
+        <div class="footer-zone">
+            <svg class="kalxa-icon kalxa-icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 22s7-6.2 7-12.2A7 7 0 0 0 5 9.8C5 15.8 12 22 12 22Z"></path>
+                <circle cx="12" cy="9.5" r="2.5"></circle>
+            </svg>
+            <span>{{ zone.name }}</span>
+        </div>
+    </footer>
+
+</div>
 
 <!-- =========================================
-     FOOTER
-========================================= -->
-
-<footer class="public-footer">
-
-    <div class="footer-brand">
-        Kalxa
-    </div>
-
-    <div class="footer-tagline">
-        POWERED BY Kalxa
-    </div>
-
-    <div class="footer-zone">
-        📍 {{ zone.name }}
-    </div>
-
-</footer>
-
-</div><!-- =========================================
      MOBILE QUICK ACTION BAR
-========================================== -->{% if item.whatsapp_number or item.contact or item.directions_url or item.venue or item.ticket_url %}
+========================================== -->
+{% if item.whatsapp_number or item.contact or item.directions_url or item.venue or item.ticket_url %}
+<div class="mobile-business-actions">
+    {% if item.whatsapp_number or item.contact %}
+    <a href="{{ (item.whatsapp_number if item.whatsapp_number else item.contact) | whatsapp_link }}"
+       class="mobile-business-action {% if not item.ticket_url %}primary{% endif %}"
+       target="_blank"
+       rel="noopener noreferrer"
+       data-lac-event="whatsapp_click">
+        <svg class="kalxa-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"></path>
+        </svg>
+        <span>WhatsApp</span>
+    </a>
+    {% endif %}
 
-<div class="mobile-business-actions"><!-- WHATSAPP -->
+    {% if item.contact %}
+    <a href="{{ item.contact|phone_link }}"
+       class="mobile-business-action"
+       data-lac-event="call_click">
+        <svg class="kalxa-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92Z"></path>
+        </svg>
+        <span>Call</span>
+    </a>
+    {% endif %}
 
-{% if item.whatsapp_number or item.contact %}
-
-<a
-    href="{{
-        (
-            item.whatsapp_number
-            if item.whatsapp_number
-            else item.contact
-        ) | whatsapp_link
-    }}"
-    class="
-        mobile-business-action
-        {% if not item.ticket_url %}
-            primary
-        {% endif %}
-    "
-    target="_blank"
-    rel="noopener noreferrer"
-    data-lac-event="whatsapp_click"
->
-    💬 WhatsApp
-</a>
-
+    {% if item.directions_url %}
+    <a href="{{ item.directions_url }}"
+       class="mobile-business-action"
+       target="_blank"
+       rel="noopener noreferrer"
+       data-lac-event="directions_click">
+        <svg class="kalxa-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 22s7-6.2 7-12.2A7 7 0 0 0 5 9.8C5 15.8 12 22 12 22Z"></path>
+            <circle cx="12" cy="9.5" r="2.5"></circle>
+        </svg>
+        <span>Go</span>
+    </a>
+    {% elif item.venue %}
+    <a href="https://www.google.com/maps/search/?api=1&query={{ (item.venue ~ ', ' ~ zone.name)|urlencode }}"
+       class="mobile-business-action"
+       target="_blank"
+       rel="noopener noreferrer"
+       data-lac-event="directions_click">
+        <svg class="kalxa-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 22s7-6.2 7-12.2A7 7 0 0 0 5 9.8C5 15.8 12 22 12 22Z"></path>
+            <circle cx="12" cy="9.5" r="2.5"></circle>
+        </svg>
+        <span>Go</span>
+    </a>
+    {% endif %}
+</div>
 {% endif %}
-
-
-<!-- CALL -->
-
-{% if item.contact %}
-
-<a
-    href="{{ item.contact|phone_link }}"
-    class="mobile-business-action"
-    data-lac-event="call_click"
->
-    📞 Call
-</a>
-
-{% endif %}
-
-
-<!-- DIRECTIONS -->
-
-{% if item.directions_url %}
-
-<a
-    href="{{ item.directions_url }}"
-    class="mobile-business-action"
-    target="_blank"
-    rel="noopener noreferrer"
-    data-lac-event="directions_click"
->
-    📍 Go
-</a>
-
-
-{% elif item.venue %}
-
-<a
-    href="https://www.google.com/maps/search/?api=1&query={{ (item.venue ~ ', ' ~ zone.name)|urlencode }}"
-    class="mobile-business-action"
-    target="_blank"
-    rel="noopener noreferrer"
-    data-lac-event="directions_click"
->
-    📍 Go
-</a>
-
-{% endif %}
-
-</div>{% endif %}
 
 <!-- =========================================
      FULLSCREEN IMAGE MODAL
-========================================== --><div id="image-modal"
+========================================== -->
+<div id="image-modal"
      class="image-modal"
-     onclick="closeImageModal()"><button
-    type="button"
-    class="image-modal-close"
-    onclick="closeImageModal()"
-    aria-label="Close image"
->
-    ×
-</button>
+     onclick="closeImageModal()">
+    <button type="button"
+            class="image-modal-close"
+            onclick="closeImageModal()"
+            aria-label="Close image">
+        <svg class="kalxa-icon kalxa-icon-lg" viewBox="0 0 24 24" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+    </button>
 
+    <button type="button"
+            class="image-modal-arrow image-modal-prev"
+            id="modal-prev"
+            onclick="event.stopPropagation(); moveModalImage(-1)"
+            aria-label="Previous image">
+        <svg class="kalxa-icon kalxa-icon-lg" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m15 18-6-6 6-6"></path>
+        </svg>
+    </button>
 
-<button
-    type="button"
-    class="image-modal-arrow image-modal-prev"
-    id="modal-prev"
-    onclick="event.stopPropagation(); moveModalImage(-1)"
-    aria-label="Previous image"
->
-    ‹
-</button>
+    <img id="image-modal-content"
+         class="image-modal-content"
+         src=""
+         alt=""
+         onclick="event.stopPropagation()">
 
+    <button type="button"
+            class="image-modal-arrow image-modal-next"
+            id="modal-next"
+            onclick="event.stopPropagation(); moveModalImage(1)"
+            aria-label="Next image">
+        <svg class="kalxa-icon kalxa-icon-lg" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m9 18 6-6-6-6"></path>
+        </svg>
+    </button>
 
-<img
-    id="image-modal-content"
-    class="image-modal-content"
-    src=""
-    alt=""
-    onclick="event.stopPropagation()"
->
-
-
-<button
-    type="button"
-    class="image-modal-arrow image-modal-next"
-    id="modal-next"
-    onclick="event.stopPropagation(); moveModalImage(1)"
-    aria-label="Next image"
->
-    ›
-</button>
-
-
-<div class="image-modal-counter"
-     id="modal-counter"
-     onclick="event.stopPropagation()">
+    <div class="image-modal-counter"
+         id="modal-counter"
+         onclick="event.stopPropagation()"></div>
 </div>
 
-</div><!-- =========================================
+<!-- =========================================
      GALLERY + MODAL JAVASCRIPT
-========================================== --><script>
-
+========================================== -->
+<script>
 (function () {
-
     "use strict";
 
+    const track = document.getElementById("listing-gallery-track");
+    const counter = document.getElementById("gallery-counter");
+    const dotsContainer = document.getElementById("gallery-dots");
+    const prevButton = document.getElementById("gallery-prev");
+    const nextButton = document.getElementById("gallery-next");
+    const hint = document.getElementById("gallery-hint");
 
-    const track = document.getElementById(
-        "listing-gallery-track"
-    );
-
-    const gallery = document.getElementById(
-        "listing-gallery"
-    );
-
-    const counter = document.getElementById(
-        "gallery-counter"
-    );
-
-    const dotsContainer = document.getElementById(
-        "gallery-dots"
-    );
-
-    const prevButton = document.getElementById(
-        "gallery-prev"
-    );
-
-    const nextButton = document.getElementById(
-        "gallery-next"
-    );
-
-    const hint = document.getElementById(
-        "gallery-hint"
-    );
-
-
-    const modal = document.getElementById(
-        "image-modal"
-    );
-
-    const modalImage = document.getElementById(
-        "image-modal-content"
-    );
-
-    const modalCounter = document.getElementById(
-        "modal-counter"
-    );
-
-    const modalPrev = document.getElementById(
-        "modal-prev"
-    );
-
-    const modalNext = document.getElementById(
-        "modal-next"
-    );
-
+    const modal = document.getElementById("image-modal");
+    const modalImage = document.getElementById("image-modal-content");
+    const modalCounter = document.getElementById("modal-counter");
+    const modalPrev = document.getElementById("modal-prev");
+    const modalNext = document.getElementById("modal-next");
 
     let slides = [];
-
     let dots = [];
-
     let currentIndex = 0;
-
     let modalIndex = 0;
-
     let touchStartX = 0;
-
     let touchStartY = 0;
-
 
     if (!track) {
         return;
     }
 
-
-    slides = Array.from(
-        track.querySelectorAll(
-            ".listing-gallery-slide"
-        )
-    );
-
-
+    slides = Array.from(track.querySelectorAll(".listing-gallery-slide"));
     const totalImages = slides.length;
-
 
     if (!totalImages) {
         return;
     }
 
-
-    /* =========================================
-       UPDATE GALLERY CONTROLS
-    ========================================= */
-
     function updateGallery(index) {
-
-        currentIndex = Math.max(
-            0,
-            Math.min(index, totalImages - 1)
-        );
-
+        currentIndex = Math.max(0, Math.min(index, totalImages - 1));
 
         if (counter) {
-
-            counter.textContent =
-                (currentIndex + 1) +
-                " / " +
-                totalImages;
-
+            counter.textContent = (currentIndex + 1) + " / " + totalImages;
         }
 
-
-        dots.forEach(function (dot, index) {
-
-            dot.classList.toggle(
-                "active",
-                index === currentIndex
-            );
-
+        dots.forEach(function (dot, dotIndex) {
+            dot.classList.toggle("active", dotIndex === currentIndex);
         });
-
 
         if (prevButton) {
-
-            prevButton.hidden =
-                currentIndex === 0;
-
+            prevButton.hidden = currentIndex === 0;
         }
-
 
         if (nextButton) {
-
-            nextButton.hidden =
-                currentIndex === totalImages - 1;
-
+            nextButton.hidden = currentIndex === totalImages - 1;
         }
-
 
         if (hint) {
-
-            hint.hidden =
-                totalImages <= 1;
-
+            hint.hidden = totalImages <= 1;
         }
-
     }
-
-
-    /* =========================================
-       SCROLL TO IMAGE
-    ========================================= */
 
     function scrollToImage(index) {
-
-        index = Math.max(
-            0,
-            Math.min(index, totalImages - 1)
-        );
-
+        index = Math.max(0, Math.min(index, totalImages - 1));
 
         const slide = slides[index];
-
         const trackRect = track.getBoundingClientRect();
-
         const slideRect = slide.getBoundingClientRect();
-
-
-        const scrollPosition =
-            track.scrollLeft +
-            (slideRect.left - trackRect.left);
-
+        const scrollPosition = track.scrollLeft + (slideRect.left - trackRect.left);
 
         track.scrollTo({
-
             left: scrollPosition,
-
             behavior: "smooth"
-
         });
 
-
         updateGallery(index);
-
     }
 
-
     window.goToGalleryImage = function (index) {
-
         scrollToImage(index);
-
     };
-
 
     window.moveGallery = function (direction) {
-
-        scrollToImage(
-            currentIndex + direction
-        );
-
+        scrollToImage(currentIndex + direction);
     };
-
-
-    /* =========================================
-       DETECT MANUAL SWIPING
-    ========================================= */
 
     let scrollTimeout = null;
 
+    track.addEventListener("scroll", function () {
+        if (scrollTimeout) {
+            clearTimeout(scrollTimeout);
+        }
 
-    track.addEventListener(
-        "scroll",
-        function () {
+        scrollTimeout = setTimeout(function () {
+            const trackRect = track.getBoundingClientRect();
+            let closestIndex = 0;
+            let closestDistance = Infinity;
 
-            if (scrollTimeout) {
+            slides.forEach(function (slide, index) {
+                const slideRect = slide.getBoundingClientRect();
+                const distance = Math.abs(slideRect.left - trackRect.left);
 
-                clearTimeout(scrollTimeout);
+                if (distance < closestDistance) {
+                    closestDistance = distance;
+                    closestIndex = index;
+                }
+            });
 
-            }
-
-
-            scrollTimeout = setTimeout(
-                function () {
-
-                    const trackRect =
-                        track.getBoundingClientRect();
-
-
-                    let closestIndex = 0;
-
-                    let closestDistance = Infinity;
-
-
-                    slides.forEach(function (slide, index) {
-
-                        const slideRect =
-                            slide.getBoundingClientRect();
-
-
-                        const distance = Math.abs(
-                            slideRect.left - trackRect.left
-                        );
-
-
-                        if (distance < closestDistance) {
-
-                            closestDistance = distance;
-
-                            closestIndex = index;
-
-                        }
-
-                    });
-
-
-                    updateGallery(closestIndex);
-
-                },
-                100
-            );
-
-        },
-        { passive: true }
-    );
-
-
-    /* =========================================
-       INITIALISE DOTS
-    ========================================= */
+            updateGallery(closestIndex);
+        }, 100);
+    }, { passive: true });
 
     dots = Array.from(
-        dotsContainer
-            ? dotsContainer.querySelectorAll(
-                ".listing-gallery-dot"
-            )
-            : []
+        dotsContainer ? dotsContainer.querySelectorAll(".listing-gallery-dot") : []
     );
-
-
-    /* =========================================
-       INITIAL STATE
-    ========================================= */
 
     if (totalImages <= 1) {
-
-        if (prevButton) {
-            prevButton.hidden = true;
-        }
-
-        if (nextButton) {
-            nextButton.hidden = true;
-        }
-
-        if (counter) {
-            counter.hidden = true;
-        }
-
-        if (dotsContainer) {
-            dotsContainer.hidden = true;
-        }
-
-        if (hint) {
-            hint.hidden = true;
-        }
-
+        if (prevButton) prevButton.hidden = true;
+        if (nextButton) nextButton.hidden = true;
+        if (counter) counter.hidden = true;
+        if (dotsContainer) dotsContainer.hidden = true;
+        if (hint) hint.hidden = true;
     }
-
 
     track.scrollLeft = 0;
-
     updateGallery(0);
 
-
-    window.addEventListener(
-        "load",
-        function () {
-
-            track.scrollLeft = 0;
-
-            updateGallery(0);
-
-        },
-        { once: true }
-    );
-
-
-
-    /* =========================================
-       FULLSCREEN IMAGE MODAL
-    ========================================= */
+    window.addEventListener("load", function () {
+        track.scrollLeft = 0;
+        updateGallery(0);
+    }, { once: true });
 
     function updateModal() {
-
-        modalIndex = Math.max(
-            0,
-            Math.min(modalIndex, totalImages - 1)
-        );
-
+        modalIndex = Math.max(0, Math.min(modalIndex, totalImages - 1));
 
         const slide = slides[modalIndex];
-
         const image = slide.querySelector("img");
 
-
         modalImage.src = slide.dataset.imageUrl;
-
-        modalImage.alt =
-            slide.dataset.imageAlt ||
-            (image ? image.alt : "");
-
-
-        modalCounter.textContent =
-            (modalIndex + 1) +
-            " / " +
-            totalImages;
-
-
-        modalPrev.hidden =
-            modalIndex === 0;
-
-        modalNext.hidden =
-            modalIndex === totalImages - 1;
-
+        modalImage.alt = slide.dataset.imageAlt || (image ? image.alt : "");
+        modalCounter.textContent = (modalIndex + 1) + " / " + totalImages;
+        modalPrev.hidden = modalIndex === 0;
+        modalNext.hidden = modalIndex === totalImages - 1;
     }
 
-
     window.openImageModalFromButton = function (button) {
-
-        modalIndex = parseInt(
-            button.dataset.imageIndex,
-            10
-        );
-
-
+        modalIndex = parseInt(button.dataset.imageIndex, 10);
         if (Number.isNaN(modalIndex)) {
             modalIndex = 0;
         }
-
-
         updateModal();
-
-
         modal.classList.add("show");
-
         document.body.style.overflow = "hidden";
-
     };
-
 
     window.closeImageModal = function () {
-
         modal.classList.remove("show");
-
         modalImage.src = "";
-
         document.body.style.overflow = "";
-
     };
-
 
     window.moveModalImage = function (direction) {
-
-        const nextIndex =
-            modalIndex + direction;
-
-
-        if (
-            nextIndex < 0 ||
-            nextIndex >= totalImages
-        ) {
+        const nextIndex = modalIndex + direction;
+        if (nextIndex < 0 || nextIndex >= totalImages) {
             return;
         }
-
-
         modalIndex = nextIndex;
-
         updateModal();
-
     };
 
-
-
-    /* =========================================
-       KEYBOARD NAVIGATION
-    ========================================= */
-
-    document.addEventListener(
-        "keydown",
-        function (event) {
-
-            if (!modal.classList.contains("show")) {
-                return;
-            }
-
-
-            if (event.key === "Escape") {
-
-                window.closeImageModal();
-
-            }
-
-
-            if (event.key === "ArrowLeft") {
-
-                window.moveModalImage(-1);
-
-            }
-
-
-            if (event.key === "ArrowRight") {
-
-                window.moveModalImage(1);
-
-            }
-
+    document.addEventListener("keydown", function (event) {
+        if (!modal.classList.contains("show")) {
+            return;
         }
-    );
+        if (event.key === "Escape") {
+            window.closeImageModal();
+        }
+        if (event.key === "ArrowLeft") {
+            window.moveModalImage(-1);
+        }
+        if (event.key === "ArrowRight") {
+            window.moveModalImage(1);
+        }
+    });
 
+    modal.addEventListener("touchstart", function (event) {
+        if (!modal.classList.contains("show")) {
+            return;
+        }
+        touchStartX = event.changedTouches[0].clientX;
+        touchStartY = event.changedTouches[0].clientY;
+    }, { passive: true });
 
+    modal.addEventListener("touchend", function (event) {
+        if (!modal.classList.contains("show")) {
+            return;
+        }
+        const endX = event.changedTouches[0].clientX;
+        const endY = event.changedTouches[0].clientY;
+        const differenceX = endX - touchStartX;
+        const differenceY = endY - touchStartY;
 
-    /* =========================================
-       MOBILE SWIPE IN FULLSCREEN MODAL
-    ========================================= */
-
-    modal.addEventListener(
-        "touchstart",
-        function (event) {
-
-            if (!modal.classList.contains("show")) {
-                return;
+        if (Math.abs(differenceX) > 45 && Math.abs(differenceX) > Math.abs(differenceY)) {
+            if (differenceX < 0) {
+                window.moveModalImage(1);
+            } else {
+                window.moveModalImage(-1);
             }
-
-
-            touchStartX =
-                event.changedTouches[0].clientX;
-
-            touchStartY =
-                event.changedTouches[0].clientY;
-
-        },
-        { passive: true }
-    );
-
-
-    modal.addEventListener(
-        "touchend",
-        function (event) {
-
-            if (!modal.classList.contains("show")) {
-                return;
-            }
-
-
-            const endX =
-                event.changedTouches[0].clientX;
-
-            const endY =
-                event.changedTouches[0].clientY;
-
-
-            const differenceX =
-                endX - touchStartX;
-
-            const differenceY =
-                endY - touchStartY;
-
-
-            if (
-                Math.abs(differenceX) > 45 &&
-                Math.abs(differenceX) >
-                Math.abs(differenceY)
-            ) {
-
-                if (differenceX < 0) {
-
-                    window.moveModalImage(1);
-
-                } else {
-
-                    window.moveModalImage(-1);
-
-                }
-
-            }
-
-        },
-        { passive: true }
-    );
-
-
+        }
+    }, { passive: true });
 })();
+</script>
 
-</script><!-- =========================================
+<!-- =========================================
      SHARE LISTING
-========================================== --><script>
-
+========================================== -->
+<script>
 async function shareListing() {
-
-    const feedback = document.getElementById(
-        "share-feedback"
-    );
-
+    const feedback = document.getElementById("share-feedback");
 
     const shareData = {
-
         title: {{ item.title | tojson }},
-
         text: "Check this out on Kalxa.",
-
         url: window.location.href
-
     };
 
-
     try {
-
         if (navigator.share) {
-
             await navigator.share(shareData);
-
         } else if (navigator.clipboard) {
-
-            await navigator.clipboard.writeText(
-                window.location.href
-            );
-
-            feedback.textContent =
-                "Listing link copied ✓";
-
-
-            setTimeout(function () {
-
-                feedback.textContent = "";
-
-            }, 2500);
-
-        } else {
-
-            feedback.textContent =
-                window.location.href;
-
+            await navigator.clipboard.writeText(window.location.href);
+            if (feedback) {
+                feedback.textContent = "Listing link copied";
+                setTimeout(function () {
+                    feedback.textContent = "";
+                }, 2500);
+            }
+        } else if (feedback) {
+            feedback.textContent = window.location.href;
         }
-
     } catch (error) {
-
-        if (error.name !== "AbortError") {
-
-            feedback.textContent =
-                "Unable to share this listing.";
-
+        if (error.name !== "AbortError" && feedback) {
+            feedback.textContent = "Unable to share this listing.";
         }
-
     }
-
 }
+</script>
 
-</script><!-- =========================================
+<!-- =========================================
      ENGAGEMENT TRACKING CONFIGURATION
-========================================== --><script>
-
+========================================== -->
+<script>
 window.LAC_ENGAGEMENT_CONFIG = {
-
     zoneId: {{ item.zone_id | tojson }},
-
     accessPointId:
         {% if access_point %}
             {{ access_point.id | tojson }}
         {% else %}
             null
         {% endif %},
-
     contentItemId: {{ item.id | tojson }},
-
     category: {{ item.category | tojson }}
-
 };
+</script>
 
-</script><!-- =========================================
+<!-- =========================================
      ENGAGEMENT TRACKING ENGINE
-========================================== --><script
-    src="{{ url_for(
-        'static',
-        filename='js/engagement.js'
-    ) }}"
-></script><!-- =========================================
+========================================== -->
+<script src="{{ url_for('static', filename='js/engagement.js') }}"></script>
+
+<!-- =========================================
      RECORD LISTING VIEW
-========================================== --><script>
-
-document.addEventListener(
-    "DOMContentLoaded",
-    function () {
-
-        if (window.LaCTrack) {
-
-            window.LaCTrack("listing_view");
-
-        }
-
+========================================== -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    if (window.LaCTrack) {
+        window.LaCTrack("listing_view");
     }
-);
+});
+</script>
 
-</script></body>
+</body>
 </html>
