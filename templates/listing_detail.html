@@ -1216,7 +1216,7 @@
         </div>
 
         <p class="listing-gallery-hint" id="gallery-hint">
-          Swipe or tap photo to view full size
+          Click to view
         </p>
       </section>
       {% endif %}
@@ -1285,7 +1285,7 @@
         <!-- BUSINESS IDENTITY -->
         {% if item.business_name %}
         <div class="business-identity">
-          <div class="business-identity-label">Listed by</div>
+          
           <div class="business-identity-name">
             <span>{{ item.business_name }}</span>
             {% if item.can_use_business_features() and item.is_verified %}
