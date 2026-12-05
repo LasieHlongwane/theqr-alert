@@ -1328,12 +1328,18 @@
             </span>
           </div>
 
-          <div class="listing-view-count" aria-label="{{ views_count or 0 }} listing views">
+          {% set display_views = views_count if views_count is not none else (item.views if item.views is not none else 0) %}
+          <div
+            class="listing-view-count"
+            data-listing-id="{{ item.id }}"
+            data-server-views="{{ display_views }}"
+            aria-label="{{ display_views }} listing views"
+          >
             <svg class="kalxa-icon kalxa-icon-sm" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"></path>
               <circle cx="12" cy="12" r="3"></circle>
             </svg>
-            <span class="listing-view-count-number">{{ "{:,}".format(views_count or 0) }}</span>
+            <span class="listing-view-count-number">{{ "{:,}".format(display_views) }}</span>
             <span>views</span>
           </div>
         </div>
@@ -1784,6 +1790,56 @@
 
     <div class="image-modal-counter" id="modal-counter" onclick="event.stopPropagation()"></div>
   </div>
+
+  <!-- =========================================
+       VIEW COUNT SYNC ON LISTING VIEW / RELOAD
+       ========================================= -->
+  <script>
+    (function () {
+      "use strict";
+
+      const VIEW_DELTA_KEY = "kalxa_viewed_deltas";
+      const viewBadge = document.querySelector(".listing-view-count[data-listing-id]");
+      if (!viewBadge) return;
+
+      const listingId = String(viewBadge.dataset.listingId || "");
+      const serverViews = parseInt(viewBadge.dataset.serverViews || "0", 10) || 0;
+      const countEl = viewBadge.querySelector(".listing-view-count-number");
+
+      function readDeltas() {
+        try {
+          const raw = localStorage.getItem(VIEW_DELTA_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function writeDeltas(deltas) {
+        try {
+          localStorage.setItem(VIEW_DELTA_KEY, JSON.stringify(deltas));
+        } catch (e) {}
+      }
+
+      const deltas = readDeltas();
+      // If serverViews is still 0 after viewing this detail page, ensure at least 1 view is reflected
+      let currentCount = serverViews;
+      if (currentCount === 0) {
+        const prevDelta = parseInt(deltas[listingId] || "0", 10) || 0;
+        currentCount = Math.max(1, prevDelta);
+        deltas[listingId] = currentCount;
+        writeDeltas(deltas);
+      } else if (deltas[listingId]) {
+        delete deltas[listingId];
+        writeDeltas(deltas);
+      }
+
+      if (countEl) {
+        countEl.textContent = currentCount.toLocaleString("en-US");
+      }
+      viewBadge.setAttribute("aria-label", currentCount + " listing views");
+    })();
+  </script>
 
   <!-- =========================================
        GALLERY + MODAL + SHARE JAVASCRIPT
