@@ -2631,12 +2631,18 @@
                 )
             %}
 
+            {% set item_views =
+                listing_views.get(item.id, 0)
+            %}
+
             <a
                 href="{{ url_for(
                     'listing_detail',
                     item_id=item.id
                 ) }}"
                 class="lac-new-card"
+                data-listing-id="{{ item.id }}"
+                data-server-views="{{ item_views }}"
             >
 
                 <div
@@ -2684,20 +2690,17 @@
 
                     <div
                         class="lac-new-card-views"
-                        aria-label="{{ listing_views.get(item.id, 0) }} views"
+                        aria-label="{{ item_views }} views"
                     >
 
                         <span aria-hidden="true">
                             👁
                         </span>
 
-                        <span>
+                        <span class="lac-new-card-views-count">
                             {{
                                 "{:,}".format(
-                                    listing_views.get(
-                                        item.id,
-                                        0
-                                    )
+                                    item_views
                                 )
                             }}
                         </span>
@@ -3160,6 +3163,85 @@
         );
 
     }
+
+</script>
+
+
+<!-- =========================================
+     SYNC LISTING VIEW COUNTS AFTER VIEWING
+========================================== -->
+
+<script>
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+
+        const VIEW_DELTA_KEY = "kalxa_viewed_deltas";
+
+        function readDeltas() {
+            try {
+                const raw = localStorage.getItem(VIEW_DELTA_KEY);
+                return raw ? JSON.parse(raw) : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function writeDeltas(deltas) {
+            try {
+                localStorage.setItem(VIEW_DELTA_KEY, JSON.stringify(deltas));
+            } catch (e) {}
+        }
+
+        function syncListingViewCounts() {
+            const deltas = readDeltas();
+            const cards = document.querySelectorAll(".lac-new-card[data-listing-id]");
+
+            cards.forEach(function (card) {
+                const id = String(card.dataset.listingId || "");
+                const serverViews = parseInt(card.dataset.serverViews || "0", 10) || 0;
+                const delta = parseInt(deltas[id] || "0", 10) || 0;
+                const effectiveViews = Math.max(serverViews, serverViews + delta);
+
+                if (serverViews > 0 && delta > 0) {
+                    delete deltas[id];
+                    writeDeltas(deltas);
+                }
+
+                const countEl = card.querySelector(".lac-new-card-views-count");
+                const viewsPill = card.querySelector(".lac-new-card-views");
+                const finalViews = serverViews > 0 ? serverViews : effectiveViews;
+
+                if (countEl) {
+                    countEl.textContent = finalViews.toLocaleString("en-US");
+                }
+                if (viewsPill) {
+                    viewsPill.setAttribute("aria-label", finalViews + " views");
+                }
+            });
+        }
+
+        document.querySelectorAll(".lac-new-card[data-listing-id]").forEach(function (card) {
+            card.addEventListener("click", function () {
+                const id = String(card.dataset.listingId || "");
+                if (!id) return;
+                const deltas = readDeltas();
+                deltas[id] = (parseInt(deltas[id] || "0", 10) || 0) + 1;
+                writeDeltas(deltas);
+            });
+        });
+
+        syncListingViewCounts();
+
+        window.addEventListener("pageshow", function (event) {
+            if (event.persisted) {
+                syncListingViewCounts();
+            }
+        });
+
+    }
+);
 
 </script>
 
