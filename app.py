@@ -33,7 +33,7 @@ from flask import (
 )
 from flask_migrate import Migrate
 from itsdangerous import URLSafeTimedSerializer
-
+from typing import Optional
 from admin import admin_bp, get_category_by_slug
 from categories import (
     BUSINESS_CATEGORIES,
