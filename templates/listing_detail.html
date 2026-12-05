@@ -1798,46 +1798,16 @@
     (function () {
       "use strict";
 
-      const VIEW_DELTA_KEY = "kalxa_viewed_deltas";
       const viewBadge = document.querySelector(".listing-view-count[data-listing-id]");
       if (!viewBadge) return;
 
-      const listingId = String(viewBadge.dataset.listingId || "");
       const serverViews = parseInt(viewBadge.dataset.serverViews || "0", 10) || 0;
       const countEl = viewBadge.querySelector(".listing-view-count-number");
 
-      function readDeltas() {
-        try {
-          const raw = localStorage.getItem(VIEW_DELTA_KEY);
-          return raw ? JSON.parse(raw) : {};
-        } catch (e) {
-          return {};
-        }
-      }
-
-      function writeDeltas(deltas) {
-        try {
-          localStorage.setItem(VIEW_DELTA_KEY, JSON.stringify(deltas));
-        } catch (e) {}
-      }
-
-      const deltas = readDeltas();
-      // If serverViews is still 0 after viewing this detail page, ensure at least 1 view is reflected
-      let currentCount = serverViews;
-      if (currentCount === 0) {
-        const prevDelta = parseInt(deltas[listingId] || "0", 10) || 0;
-        currentCount = Math.max(1, prevDelta);
-        deltas[listingId] = currentCount;
-        writeDeltas(deltas);
-      } else if (deltas[listingId]) {
-        delete deltas[listingId];
-        writeDeltas(deltas);
-      }
-
       if (countEl) {
-        countEl.textContent = currentCount.toLocaleString("en-US");
+        countEl.textContent = serverViews.toLocaleString("en-US");
       }
-      viewBadge.setAttribute("aria-label", currentCount + " listing views");
+      viewBadge.setAttribute("aria-label", serverViews + " listing views");
     })();
   </script>
 
