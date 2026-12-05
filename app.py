@@ -11552,20 +11552,31 @@ def create_yoco_checkout(code):
         PRICING_MODEL_PRESENCE,
         PRICING_MODEL_CAMPAIGN,
     }:
-        flash("This submission does not require a Kalxa listing payment.", "error")
-        return redirect(url_for("submission_success", code=submission.tracking_code))
+        flash(
+            "This submission does not require a Kalxa listing payment.",
+            "error",
+        )
+        return redirect(
+            url_for("submission_success", code=submission.tracking_code)
+        )
 
     if submission.payment_status == "paid":
         flash("Payment has already been confirmed for this listing.", "success")
-        return redirect(url_for("submission_success", code=submission.tracking_code))
+        return redirect(
+            url_for("submission_success", code=submission.tracking_code)
+        )
 
     if submission.payment_status != "unpaid":
         flash("This submission cannot currently accept payment.", "error")
-        return redirect(url_for("submission_success", code=submission.tracking_code))
+        return redirect(
+            url_for("submission_success", code=submission.tracking_code)
+        )
 
     if submission.amount_due is None:
         flash("Unable to calculate the payment amount for this listing.", "error")
-        return redirect(url_for("submission_success", code=submission.tracking_code))
+        return redirect(
+            url_for("submission_success", code=submission.tracking_code)
+        )
 
     try:
         amount_cents = int(submission.amount_due * 100)
@@ -11576,26 +11587,42 @@ def create_yoco_checkout(code):
             submission.amount_due,
         )
         flash("Unable to calculate the payment amount for this listing.", "error")
-        return redirect(url_for("submission_success", code=submission.tracking_code))
+        return redirect(
+            url_for("submission_success", code=submission.tracking_code)
+        )
 
     if amount_cents <= 0:
         flash("The listing payment amount is invalid.", "error")
-        return redirect(url_for("submission_success", code=submission.tracking_code))
+        return redirect(
+            url_for("submission_success", code=submission.tracking_code)
+        )
 
+    # Explicitly generate HTTPS callback URLs for Yoco live checkouts.
     success_url = url_for(
         "yoco_payment_return",
         code=submission.tracking_code,
         _external=True,
+        _scheme="https",
     )
+
     cancel_url = url_for(
         "yoco_payment_cancelled",
         code=submission.tracking_code,
         _external=True,
+        _scheme="https",
     )
+
     failure_url = url_for(
         "yoco_payment_failed",
         code=submission.tracking_code,
         _external=True,
+        _scheme="https",
+    )
+
+    current_app.logger.info(
+        "[Kalxa Yoco] Creating checkout submission_id=%s success_url=%s",
+        submission.id,
+        success_url,
     )
 
     payload = {
@@ -11614,7 +11641,9 @@ def create_yoco_checkout(code):
             {
                 "displayName": submission.title or "Kalxa Listing",
                 "quantity": 1,
-                "pricingDetails": {"price": amount_cents},
+                "pricingDetails": {
+                    "price": amount_cents,
+                },
             }
         ],
     }
@@ -11641,17 +11670,25 @@ def create_yoco_checkout(code):
             error,
         )
         flash("Unable to connect to Yoco. Please try again.", "error")
-        return redirect(url_for("submission_success", code=submission.tracking_code))
+        return redirect(
+            url_for("submission_success", code=submission.tracking_code)
+        )
 
     if not 200 <= response.status_code < 300:
         current_app.logger.error(
-            "[Kalxa Yoco] Checkout creation rejected submission_id=%s status_code=%s response=%s",
+            "[Kalxa Yoco] Checkout creation rejected submission_id=%s "
+            "status_code=%s response=%s",
             submission.id,
             response.status_code,
             response.text[:1000],
         )
-        flash("Yoco could not create the payment checkout. Please try again.", "error")
-        return redirect(url_for("submission_success", code=submission.tracking_code))
+        flash(
+            "Yoco could not create the payment checkout. Please try again.",
+            "error",
+        )
+        return redirect(
+            url_for("submission_success", code=submission.tracking_code)
+        )
 
     try:
         checkout = response.json()
@@ -11661,15 +11698,26 @@ def create_yoco_checkout(code):
             submission.id,
             response.text[:1000],
         )
-        flash("Yoco returned an invalid payment response. Please try again.", "error")
-        return redirect(url_for("submission_success", code=submission.tracking_code))
+        flash(
+            "Yoco returned an invalid payment response. Please try again.",
+            "error",
+        )
+        return redirect(
+            url_for("submission_success", code=submission.tracking_code)
+        )
 
     checkout_id = checkout.get("id")
     redirect_url = checkout.get("redirectUrl")
 
     if not checkout_id or not redirect_url:
+        current_app.logger.error(
+            "[Kalxa Yoco] Missing checkout ID or redirect URL submission_id=%s",
+            submission.id,
+        )
         flash("Unable to start the Yoco payment. Please try again.", "error")
-        return redirect(url_for("submission_success", code=submission.tracking_code))
+        return redirect(
+            url_for("submission_success", code=submission.tracking_code)
+        )
 
     try:
         submission.yoco_checkout_id = checkout_id
@@ -11677,16 +11725,18 @@ def create_yoco_checkout(code):
     except Exception as error:
         db.session.rollback()
         current_app.logger.exception(
-            "[Kalxa Yoco] Unable to save checkout ID submission_id=%s checkout_id=%s error=%s",
+            "[Kalxa Yoco] Unable to save checkout ID submission_id=%s "
+            "checkout_id=%s error=%s",
             submission.id,
             checkout_id,
             error,
         )
         flash("Unable to prepare the payment. Please try again.", "error")
-        return redirect(url_for("submission_success", code=submission.tracking_code))
+        return redirect(
+            url_for("submission_success", code=submission.tracking_code)
+        )
 
     return redirect(redirect_url)
-
 
 @app.route("/submit/payment/success/<code>")
 def yoco_payment_return(code):
