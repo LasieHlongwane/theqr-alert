@@ -11708,8 +11708,13 @@ def yoco_payment_return(code):
             "success",
         )
 
-    return redirect(url_for("submission_success", code=submission.tracking_code))
-
+    return redirect(
+        url_for(
+            "submission_success",
+            code=submission.tracking_code,
+            _external=False,
+        )
+    )
 
 @app.route("/submit/payment/cancelled/<code>")
 def yoco_payment_cancelled(code):
