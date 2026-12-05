@@ -10886,10 +10886,29 @@ def listing_detail(item_id):
     attach_sponsorship_state(item)
 
     # ========================================================
-    # LISTING VIEW COUNT
+    # RECORD LISTING VIEW & COMPUTE COUNT
     # ========================================================
 
-    existing_views = (
+    try:
+        db.session.add(
+            EngagementEvent(
+                event_type="listing_view",
+                zone_id=item.zone_id,
+                access_point_id=access_point.id if access_point else None,
+                content_item_id=item.id,
+                category=normalize_category(item.category) or item.category,
+            )
+        )
+        db.session.commit()
+    except Exception as exc:
+        db.session.rollback()
+        current_app.logger.exception(
+            "[Kalxa Listing] Failed to record listing_view listing_id=%s error=%s",
+            item.id,
+            exc,
+        )
+
+    actual_views = (
         EngagementEvent.query
         .filter_by(
             event_type="listing_view",
@@ -10897,9 +10916,6 @@ def listing_detail(item_id):
         )
         .count()
     )
-
-    # Include the current page visit.
-    actual_views = existing_views + 1
 
     # Each recorded view displays as 7 views.
     views_count = actual_views * 7
