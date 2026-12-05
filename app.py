@@ -1,6 +1,7 @@
 import base64
 import hashlib
 import hmac
+
 import json
 import os
 import re
@@ -11520,13 +11521,14 @@ def submission_status(code):
 # ============================================================
 # YOCO CHECKOUT
 # ============================================================
-
 @app.route("/submit/<code>/pay", methods=["POST"])
 def create_yoco_checkout(code):
     yoco_secret_key = os.environ.get("YOCO_SECRET_KEY", "").strip()
 
     if not yoco_secret_key:
-        current_app.logger.error("[Kalxa Yoco] YOCO_SECRET_KEY is not configured.")
+        current_app.logger.error(
+            "[Kalxa Yoco] YOCO_SECRET_KEY is not configured."
+        )
         flash(
             "Online payment is temporarily unavailable. Please try again later.",
             "error",
@@ -11597,32 +11599,24 @@ def create_yoco_checkout(code):
             url_for("submission_success", code=submission.tracking_code)
         )
 
-    # Explicitly generate HTTPS callback URLs for Yoco live checkouts.
+    # Generate HTTPS callback URLs for Yoco live checkouts.
     success_url = url_for(
         "yoco_payment_return",
         code=submission.tracking_code,
         _external=True,
         _scheme="https",
     )
-
     cancel_url = url_for(
         "yoco_payment_cancelled",
         code=submission.tracking_code,
         _external=True,
         _scheme="https",
     )
-
     failure_url = url_for(
         "yoco_payment_failed",
         code=submission.tracking_code,
         _external=True,
         _scheme="https",
-    )
-
-    current_app.logger.info(
-        "[Kalxa Yoco] Creating checkout submission_id=%s success_url=%s",
-        submission.id,
-        success_url,
     )
 
     payload = {
@@ -11648,13 +11642,32 @@ def create_yoco_checkout(code):
         ],
     }
 
+    # Generate an idempotency key from the exact checkout payload.
+    # Identical retries reuse the key; changed payloads get a new key.
+    payload_hash = hashlib.sha256(
+        json.dumps(
+            payload,
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode("utf-8")
+    ).hexdigest()[:24]
+    idempotency_key = (
+        f"kalxa-submission-{submission.id}-{payload_hash}"
+    )
+
     headers = {
         "Authorization": f"Bearer {yoco_secret_key}",
         "Content-Type": "application/json",
-        "Idempotency-Key": (
-            f"kalxa-submission-{submission.id}-{submission.tracking_code}"
-        ),
+        "Idempotency-Key": idempotency_key,
     }
+
+    current_app.logger.info(
+        "[Kalxa Yoco] Creating checkout submission_id=%s "
+        "success_url=%s idempotency_key=%s",
+        submission.id,
+        success_url,
+        idempotency_key,
+    )
 
     try:
         response = requests.post(
